@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#020617" />
+    <title>FitNote Pro — Ficha de Treino</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .safe-pt { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+        .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="min-h-[100dvh] bg-slate-950 text-slate-100 flex flex-col">
+
+    <!-- Cabeçalho Superior -->
+    <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 safe-pt">
+        <div class="w-full max-w-md mx-auto px-3.5 pb-2.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Miniatura/Ícone do Aplicativo Clicável -->
+                    <label title="Toque para trocar a foto do ícone" class="relative w-11 h-11 rounded-2xl bg-slate-900 border border-slate-700/90 overflow-hidden shrink-0 cursor-pointer shadow-md active:scale-95 transition">
+                        <div id="app-brand-icon-box" class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900">
+                            <span class="text-sm font-black tracking-tight text-white select-none">FNP</span>
+                        </div>
+                        <input type="file" accept="image/*" onchange="window.handleAppIconUpload(event)" class="hidden">
+                    </label>
+
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-sm font-extrabold tracking-tight text-white truncate">FitNote Pro</h1>
+                            <span id="cloud-sync-badge" title="Sincronização em nuvem" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0">● Nuvem</span>
+                        </div>
+                        <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Anotações &amp; Ficha de Treino</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-exit-student-mode" onclick="window.setStudentOnlyMode(false)" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+                        Modo Coach
+                    </button>
+                    <button type="button" onclick="window.openWhatsAppModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
+                        💬 Enviar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seletor de Abas -->
+            <div id="coach-tabs-bar" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900 border border-slate-800">
+                <button type="button" id="tab-btn-students" onclick="window.switchTab('students')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200">
+                    <span>👤</span>
+                    <span>Alunos</span>
+                </button>
+                <button type="button" id="tab-btn-notes" onclick="window.switchTab('notes')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition bg-blue-600 text-white shadow-sm">
+                    <span>📝</span>
+                    <span>Anotações</span>
+                </button>
+                <button type="button" id="tab-btn-workout" onclick="window.switchTab('workout')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200">
+                    <span>📋</span>
+                    <span>Ficha</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 w-full max-w-md mx-auto px-3.5 pt-3 pb-28 space-y-4">
+
+        <!-- ABA 0: CADASTRO DE ALUNOS -->
+        <section id="section-students" class="hidden space-y-3.5">
+            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Cadastro de Alunos</h2>
+                        <p class="text-[11px] text-slate-400">Cadastre o aluno e siga direto para as anotações</p>
+                    </div>
+                    <span id="students-count-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+                        0 alunos
+                    </span>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label for="reg-student-name" class="text-[11px] font-bold text-slate-400">Nome Completo *</label>
+                        <input id="reg-student-name" type="text" placeholder="Digite o nome do aluno" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-sm font-semibold text-white">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="reg-student-goal" class="text-[11px] font-bold text-slate-400">Objetivo</label>
+                            <select id="reg-student-goal" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-xs font-semibold text-white">
+                                <option value="Hipertrofia">Hipertrofia</option>
+                                <option value="Emagrecimento">Emagrecimento</option>
+                                <option value="Condicionamento">Condicionamento</option>
+                                <option value="Força">Força</option>
+                                <option value="Saúde & Mobilidade">Saúde &amp; Mobilidade</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reg-student-phone" class="text-[11px] font-bold text-slate-400">WhatsApp (opcional)</label>
+                            <input id="reg-student-phone" type="tel" placeholder="(61) 99999-0000" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-xs font-semibold text-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-student-notes" class="text-[11px] font-bold text-slate-400">Restrições / Observações</label>
+                        <input id="reg-student-notes" type="text" placeholder="Ex: Condromalácia patelar leve, treina 4x/semana" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-xs text-slate-200">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="window.saveStudentAndGoToNotes()" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <span>✅</span>
+                        <span>Salvar e Ir para Anotações</span>
+                    </button>
+                    <button type="button" id="btn-cancel-student-edit" onclick="window.resetStudentForm()" class="hidden py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planilha Excel & Vínculo Google Sites / Google Planilhas -->
+            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-emerald-500/30 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">
+                            <span>📊</span>
+                            <span>Planilha Excel &amp; Google Sites</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Exporte a planilha completa ou vincule ao Google Planilhas</p>
+                    </div>
+                    <button type="button" onclick="window.openSheetsLinkModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 shrink-0 transition">
+                        🔗 Vincular Google
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="window.exportToExcelWorkbook()" class="py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-md flex items-center justify-center gap-1.5 transition">
+                        <span>📥</span>
+                        <span>Baixar Excel (.xls)</span>
+                    </button>
+                    <label class="py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer transition">
+                        <span>📤</span>
+                        <span>Importar Planilha</span>
+                        <input type="file" accept=".csv,.xls,.txt" onchange="window.importFromSpreadsheetFile(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                    <button type="button" onclick="window.copySpreadsheetTableForGoogleSheets()" class="text-[11px] font-bold text-blue-300 hover:text-blue-200 transition">
+                        📋 Copiar dados p/ Google Planilhas
+                    </button>
+                    <button type="button" id="btn-pull-google-sheets" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="hidden text-[11px] font-bold text-emerald-300 hover:text-emerald-200 transition">
+                        🔄 Puxar da Planilha
+                    </button>
+                    <span id="sheets-webhook-status" class="text-[10px] font-semibold text-slate-500">Sem webhook ativo</span>
+                </div>
+            </div>
+
+            <!-- Lista de Alunos Cadastrados -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Alunos Cadastrados</h3>
+                    <span class="text-[11px] text-slate-500">Toque para anotar treino</span>
+                </div>
+                <div id="registered-students-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ABA 1: ANOTAÇÕES -->
+        <section id="section-notes" class="space-y-3.5">
+            <!-- Barra do Aluno Selecionado nas Anotações -->
+            <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Aluno(a) Selecionado</p>
+                    <p id="notes-active-student-label" class="text-xs sm:text-sm font-extrabold text-blue-300 truncate">Nenhum aluno selecionado</p>
+                </div>
+                <button type="button" onclick="window.switchTab('students')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 shrink-0 transition">
+                    👤 Trocar / Cadastrar
+                </button>
+            </div>
+
+            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-3 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Bloco de Anotações Rápido</h2>
+                        <p class="text-[11px] text-slate-400">Escreva o treino livremente e converta em ficha</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label class="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-violet-200 text-[11px] font-bold cursor-pointer transition">
+                            📸 Foto Papel
+                            <input type="file" accept="image/*" capture="environment" onchange="window.scanPaperNotesFromPhoto(event)" class="hidden">
+                        </label>
+                        <span id="notes-counter-badge" class="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
+                            0 exercícios
+                        </span>
+                    </div>
+                </div>
+
+                <div id="paper-ocr-status" class="hidden p-2.5 rounded-2xl bg-violet-950/50 border border-violet-500/30 text-xs font-semibold text-violet-200 flex items-center gap-2">
+                    <span class="animate-pulse">🔎</span>
+                    <span id="paper-ocr-status-text">Lendo anotação escrita no papel...</span>
+                </div>
+
+                <textarea id="raw-notes-input" rows="9" placeholder="Ex:&#10;Treino A — Peito e Tríceps&#10;Supino reto barra 4x10 50kg 90s&#10;Tríceps corda 3x12 20kg 60s" class="w-full p-3 rounded-2xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-sm text-slate-100 leading-relaxed resize-y"></textarea>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.convertNotesToWorkout()" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <span>⚡</span>
+                        <span>Gerar Ficha de Treino</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: FICHA DE TREINO -->
+        <section id="section-workout" class="hidden space-y-3.5">
+
+            <!-- Card do Aluno e Título -->
+            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-3 shadow-lg">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="student-name-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aluno(a)</label>
+                        <button type="button" id="btn-clear-student" onclick="window.clearStudentName()" class="hidden text-[11px] font-semibold text-slate-400 hover:text-rose-300">
+                            Limpar
+                        </button>
+                    </div>
+                    <input id="student-name-input" type="text" placeholder="Nome do aluno(a)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-sm font-semibold text-white">
+                    <div id="recent-students-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="workout-title-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Divisão / Título do Treino</label>
+                    <input id="workout-title-input" type="text" placeholder="Treino A — Superior" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-sm font-bold text-blue-200">
+                </div>
+
+                <!-- Barra de Progresso -->
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-400">Progresso do Treino</span>
+                        <span id="workout-progress-label" class="font-extrabold text-emerald-400">0% (0/0 séries)</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                        <div id="workout-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Check-in Foto/Vídeo -->
+                <div class="pt-3 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="text-xs font-semibold text-slate-300">Check-in (Foto ou Vídeo até 10s)</span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition">
+                                📁 Galeria
+                                <input type="file" accept="image/*,video/*" onchange="window.handleWorkoutFileUpload(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="window.openLiveCamera('workout', null, 'photo')" class="px-2.5 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-xs font-semibold text-blue-200 transition">
+                                📷 Foto
+                            </button>
+                            <button type="button" onclick="window.openLiveCamera('workout', null, 'video')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-200 transition">
+                                🎬 10s
+                            </button>
+                            <button type="button" id="btn-remove-workout-photo" onclick="window.removeWorkoutPhoto()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                    <div id="workout-photo-preview" class="mt-2.5 flex items-center gap-3"></div>
+                </div>
+
+                <button type="button" onclick="window.openStudentShareModal()" class="coach-only-action w-full py-2.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-slate-100 flex items-center justify-center gap-2 transition">
+                    <span>🎓</span>
+                    <span>Enviar / Ver Somente Ficha do Aluno</span>
+                </button>
+            </div>
+
+            <!-- Lista de Exercícios -->
+            <div class="flex items-center justify-between gap-2 px-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Exercícios</h2>
+                <button type="button" onclick="window.openExerciseModal()" class="coach-only-action px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-blue-300 transition">
+                    + Adicionar Exercício
+                </button>
+            </div>
+
+            <div id="exercises-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- Cronômetro Flutuante de Descanso -->
+    <div id="floating-rest-timer" class="hidden fixed bottom-20 inset-x-0 z-30 px-3.5 pointer-events-none">
+        <div class="w-full max-w-md mx-auto p-3 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-blue-500/40 shadow-2xl flex items-center justify-between gap-3 pointer-events-auto">
+            <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Descanso Ativo</p>
+                <p id="timer-exercise-name" class="text-xs font-bold text-white truncate">Exercício</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="timer-countdown-display" class="text-xl font-black tabular-nums text-emerald-400">01:00</span>
+                <button type="button" onclick="window.adjustRestTimer(15)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">+15s</button>
+                <button type="button" id="btn-timer-toggle" onclick="window.toggleRestTimerPause()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-xs font-bold text-white">Pausar</button>
+                <button type="button" onclick="window.stopRestTimer()" class="px-2 py-1 rounded-lg bg-rose-500/20 text-xs font-bold text-rose-300">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra Inferior -->
+    <nav id="bottom-nav-bar" class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/80 safe-pb">
+        <div class="w-full max-w-md mx-auto px-3.5 pt-2 pb-1 grid grid-cols-4 gap-1.5">
+            <button type="button" id="bottom-nav-students" onclick="window.switchTab('students')" class="py-2 px-1.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-bold flex flex-col items-center gap-0.5 transition">
+                <span>👤</span>
+                <span>Alunos</span>
+            </button>
+            <button type="button" id="bottom-nav-notes" onclick="window.switchTab('notes')" class="py-2 px-1.5 rounded-2xl bg-blue-600/15 border border-blue-500/40 text-blue-300 text-[11px] font-bold flex flex-col items-center gap-0.5 transition">
+                <span>📝</span>
+                <span>Anotações</span>
+            </button>
+            <button type="button" id="bottom-nav-workout" onclick="window.switchTab('workout')" class="py-2 px-1.5 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-bold flex flex-col items-center gap-0.5 transition">
+                <span>🏋️</span>
+                <span>Ficha</span>
+            </button>
+            <button type="button" onclick="window.openWhatsAppModal()" class="py-2 px-1.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold flex flex-col items-center gap-0.5 transition">
+                <span>💬</span>
+                <span>WhatsApp</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL: Adicionar / Editar Exercício -->
+    <div id="exercise-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="exercise-modal-title" class="text-base font-extrabold text-white">Novo Exercício</h3>
+                <button type="button" onclick="window.closeExerciseModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+            </div>
+
+            <div class="space-y-2.5">
+                <div>
+                    <label class="text-[11px] font-bold text-slate-400">Nome do Exercício</label>
+                    <input id="modal-ex-name" type="text" placeholder="Ex: Agachamento Livre" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400">Séries</label>
+                        <input id="modal-ex-sets" type="number" min="1" max="20" value="4" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400">Repetições</label>
+                        <input id="modal-ex-reps" type="text" value="10-12" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400">Carga (kg)</label>
+                        <input id="modal-ex-weight" type="number" step="0.5" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-400">Intervalo</label>
+                        <input id="modal-ex-rest" type="text" value="60s" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] font-bold text-slate-400">Observações / Técnica</label>
+                    <input id="modal-ex-notes" type="text" placeholder="Ex: Cadência controlada, pausa 1s" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
+                </div>
+
+                <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                    <span id="modal-photo-status" class="text-xs text-slate-400">Sem foto/vídeo</span>
+                    <div class="flex items-center gap-1.5">
+                        <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200 cursor-pointer">
+                            📁 Galeria
+                            <input type="file" accept="image/*,video/*" onchange="window.handleModalPhotoInput(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="window.openLiveCamera('modal', null, 'photo')" class="px-2.5 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-xs font-semibold text-blue-200">
+                            📷 Foto
+                        </button>
+                        <button type="button" onclick="window.openLiveCamera('modal', null, 'video')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
+                            🎬 10s
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="btn-modal-delete-ex" onclick="window.deleteExerciseFromModal()" class="hidden py-2.5 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300">
+                    Excluir
+                </button>
+                <button type="button" onclick="window.saveExerciseFromModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-extrabold text-white">
+                    Salvar Exercício
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Câmera Ao Vivo (Foto & Vídeo 10s) -->
+    <div id="live-camera-modal" class="hidden fixed inset-0 z-50 bg-black flex flex-col justify-between safe-pt safe-pb">
+        <div class="px-4 py-3 flex items-center justify-between bg-slate-950/80">
+            <span id="live-cam-title" class="text-xs font-bold text-white">📷 Câmera Ao Vivo</span>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.switchCameraFacing()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">🔄 Virar</button>
+                <button type="button" onclick="window.closeLiveCamera()" class="px-3 py-1.5 rounded-xl bg-rose-600/80 text-xs font-bold text-white">Fechar</button>
+            </div>
+        </div>
+
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden bg-black">
+            <video id="live-camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <div id="recording-badge" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+                ● GRAVANDO <span id="recording-seconds">10</span>s
+            </div>
+        </div>
+
+        <div class="p-4 bg-slate-950/90 flex items-center justify-center gap-4">
+            <button type="button" id="btn-capture-photo" onclick="window.captureLivePhoto()" class="px-5 py-3 rounded-2xl bg-blue-600 text-sm font-extrabold text-white shadow-lg">
+                📷 Tirar Foto
+            </button>
+            <button type="button" id="btn-toggle-video-rec" onclick="window.toggleLiveVideoRecording()" class="px-5 py-3 rounded-2xl bg-emerald-600 text-sm font-extrabold text-white shadow-lg">
+                🎬 Gravar Vídeo 10s
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Visualizador em Tela Cheia (Lightbox) -->
+    <div id="media-lightbox-modal" onclick="window.closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
+        <button type="button" onclick="window.closeLightbox()" class="absolute top-4 right-4 px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-white">Fechar ✕</button>
+        <div id="lightbox-content" onclick="event.stopPropagation()" class="max-w-md w-full flex items-center justify-center"></div>
+    </div>
+
+    <!-- MODAL: Compartilhar / Modo Aluno -->
+    <div id="student-share-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3.5">
+        <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">🎓 Modo Somente Ficha do Aluno</h3>
+                <button type="button" onclick="window.closeStudentShareModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Ative a visualização limpa apenas com a ficha de treino para o aluno usar no celular, ou copie o link direto com os exercícios carregados.
+            </p>
+            <div class="space-y-2">
+                <button type="button" onclick="window.activateStudentViewNow()" class="w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-extrabold text-white">
+                    👁️ Visualizar Agora como Aluno
+                </button>
+                <button type="button" onclick="window.copyStudentShareLink()" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-emerald-300">
+                    🔗 Copiar Link da Ficha do Aluno
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: WhatsApp -->
+    <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3.5">
+        <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">💬 Enviar Ficha no WhatsApp</h3>
+                <button type="button" onclick="window.closeWhatsAppModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+            </div>
+            <textarea id="whatsapp-preview-text" rows="10" class="w-full p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-200 leading-relaxed"></textarea>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.copyWhatsAppText()" class="py-2.5 px-3 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">
+                    📋 Copiar Texto
+                </button>
+                <button type="button" onclick="window.sendToWhatsAppApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-xs font-extrabold text-white">
+                    📲 Abrir WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Vincular Planilha Excel / Google Planilhas ao Google Sites -->
+    <div id="sheets-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">📊 Vincular ao Google Sites</h3>
+                <button type="button" onclick="window.closeSheetsLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                <p class="font-bold text-emerald-300">Como exibir a planilha no seu Google Sites:</p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                    <li>Baixe a planilha <strong>Excel (.xls)</strong> ou copie os dados abaixo e cole no <strong>Google Planilhas (Google Sheets)</strong>.</li>
+                    <li>No Google Planilhas, clique em <strong>Arquivo &gt; Compartilhar &gt; Publicar na web</strong> (ou deixe visível para quem tem o link).</li>
+                    <li>No seu <strong>Google Sites</strong>, vá no menu direito em <strong>Inserir &gt; Planilhas</strong> e selecione essa planilha!</li>
+                </ol>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="sheets-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL de Sincronização Automática (Google Apps Script - Opcional)</label>
+                <input id="sheets-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-xs text-white">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.saveSheetsWebhookUrl()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+                        💾 Salvar Link &amp; Sincronizar
+                    </button>
+                    <button type="button" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-bold text-blue-200">
+                        🔄 Carregar
+                    </button>
+                    <button type="button" onclick="window.copyAppsScriptCode()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+                        📜 Script
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
+                <button type="button" onclick="window.exportToExcelWorkbook()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white">
+                    📥 Baixar Excel (.xls)
+                </button>
+                <button type="button" onclick="window.copySpreadsheetTableForGoogleSheets()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
+                    📋 Copiar p/ Planilhas
+                </button>
+            </div>
+
+            <button type="button" onclick="window.copyConfiguredHtmlForGoogleSites()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-md transition">
+                🌐 Copiar HTML Prontinho p/ Google Sites (com Link Fixo)
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast de Feedback -->
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-white shadow-xl"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const DEFAULT_NOTES = '';
+            const STORAGE_KEY = 'fitnote_pro_state_v2';
+
+            // Cole aqui a URL /exec do seu Google Apps Script se quiser deixar fixa para o Google Sites
+            const EMBEDDED_SHEETS_WEBHOOK_URL = '';
+
+            const appState = {
+                activeTab: 'students',
+                studentOnlyMode: false,
+                selectedStudentId: null,
+                students: [],
+                studentName: '',
+                recentStudents: [],
+                workoutTitle: 'Treino A',
+                rawNotes: '',
+                appIconUrl: '',
+                sheetsWebhookUrl: EMBEDDED_SHEETS_WEBHOOK_URL,
+                workoutMediaUrl: '',
+                workoutMediaType: 'image',
+                exercises: []
+            };
+
+            let editingStudentId = null;
+            let editingExerciseId = null;
+            let modalDraft = { mediaUrl: '', mediaType: 'image' };
+            let restTimer = { intervalId: null, remaining: 60, isPaused: false, exerciseName: '' };
+            let liveCam = { stream: null, facingMode: 'environment', targetType: 'workout', targetId: null, recorder: null, chunks: [], recTimerId: null, recSeconds: 10 };
+            let toastTimeoutId = null;
+
+            // Estado local de persistência e sincronização com Google Planilhas
+            let cloudSaveTimeoutId = null;
+            let isApplyingRemoteSnapshot = false;
+
+            function readLocalBackup() {
+                let parsedWin = null;
+                let parsedLs = null;
+                try {
+                    if (window.name && window.name.indexOf('FITNOTE_STATE::') === 0) {
+                        const rawWin = window.name.slice('FITNOTE_STATE::'.length);
+                        const candidateWin = JSON.parse(rawWin);
+                        if (candidateWin && typeof candidateWin === 'object') {
+                            parsedWin = candidateWin;
+                        }
+                    }
+                } catch (e) {
+                    // Ignora erro de leitura de window.name
+                }
+                try {
+                    const rawLs = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+                    if (rawLs) {
+                        const candidateLs = JSON.parse(rawLs);
+                        if (candidateLs && typeof candidateLs === 'object') {
+                            parsedLs = candidateLs;
+                        }
+                    }
+                } catch (e) {
+                    // Ignora erro de leitura de localStorage
+                }
+                // Remove chaves antigas da v1 que continham aluna exemplo
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.removeItem('fitnote_pro_state_v1');
+                    }
+                } catch (e) {}
+
+                const chosen = parsedWin || parsedLs;
+                if (!chosen) return null;
+                return sanitizeSnapshotWithoutExampleStudent(chosen);
+            }
+
+            function isExampleMarianaStudent(stuOrName) {
+                if (!stuOrName) return false;
+                if (typeof stuOrName === 'string') {
+                    const norm = stuOrName.trim().toLowerCase();
+                    return norm === 'mariana costa' || norm.indexOf('mariana costa') !== -1 || norm === 'aluno exemplo' || norm === 'aluna exemplo';
+                }
+                const idLower = String(stuOrName.id || '').toLowerCase();
+                const nameLower = String(stuOrName.name || '').trim().toLowerCase();
+                return idLower === 'stu_default_1' ||
+                    idLower.indexOf('default') !== -1 ||
+                    nameLower === 'mariana costa' ||
+                    nameLower.indexOf('mariana costa') !== -1 ||
+                    nameLower === 'aluno exemplo' ||
+                    nameLower === 'aluna exemplo';
+            }
+
+            function sanitizeSnapshotWithoutExampleStudent(snap) {
+                if (!snap || typeof snap !== 'object') return snap;
+                const cleanStudents = (Array.isArray(snap.students) ? snap.students : []).filter(function (stu) {
+                    return stu && !isExampleMarianaStudent(stu);
+                });
+                const cleanRecent = (Array.isArray(snap.recentStudents) ? snap.recentStudents : []).filter(function (n) {
+                    return n && !isExampleMarianaStudent(n);
+                });
+                const isMarianaSelected = isExampleMarianaStudent(snap.selectedStudentId) ||
+                    isExampleMarianaStudent(snap.studentName) ||
+                    (typeof snap.rawNotes === 'string' && snap.rawNotes.toLowerCase().indexOf('mariana costa') !== -1);
+
+                const validSelectedId = (!isMarianaSelected && snap.selectedStudentId && cleanStudents.some(function (s) { return s.id === snap.selectedStudentId; }))
+                    ? snap.selectedStudentId
+                    : (cleanStudents[0] ? cleanStudents[0].id : null);
+
+                return Object.assign({}, snap, {
+                    students: cleanStudents,
+                    recentStudents: cleanRecent,
+                    selectedStudentId: validSelectedId,
+                    studentName: isMarianaSelected ? (cleanStudents[0] ? cleanStudents[0].name : '') : (snap.studentName || ''),
+                    rawNotes: isMarianaSelected ? (cleanStudents[0] ? (cleanStudents[0].rawNotes || '') : '') : (snap.rawNotes || ''),
+                    exercises: isMarianaSelected ? (cleanStudents[0] ? (cleanStudents[0].exercises || []) : []) : (Array.isArray(snap.exercises) ? snap.exercises : [])
+                });
+            }
+
+            function writeLocalBackup(snapshot) {
+                try {
+                    const cleanSnapshot = sanitizeSnapshotWithoutExampleStudent(snapshot);
+                    const serialized = JSON.stringify(cleanSnapshot);
+                    try {
+                        window.name = 'FITNOTE_STATE::' + serialized;
+                    } catch (e) {}
+                    try {
+                        if (window.localStorage) {
+                            window.localStorage.setItem(STORAGE_KEY, serialized);
+                        }
+                    } catch (e) {}
+                } catch (e) {
+                    // Ignora erro de serialização
+                }
+            }
+
+            function buildSnapshotPayload() {
+                return {
+                    activeTab: appState.activeTab,
+                    studentOnlyMode: Boolean(appState.studentOnlyMode),
+                    selectedStudentId: appState.selectedStudentId || null,
+                    students: Array.isArray(appState.students) ? appState.students : [],
+                    studentName: appState.studentName || '',
+                    recentStudents: Array.isArray(appState.recentStudents) ? appState.recentStudents : [],
+                    workoutTitle: appState.workoutTitle || 'Treino A',
+                    rawNotes: appState.rawNotes || '',
+                    appIconUrl: appState.appIconUrl || '',
+                    sheetsWebhookUrl: appState.sheetsWebhookUrl || EMBEDDED_SHEETS_WEBHOOK_URL || '',
+                    workoutMediaUrl: appState.workoutMediaUrl || '',
+                    workoutMediaType: appState.workoutMediaType || 'image',
+                    exercises: Array.isArray(appState.exercises) ? appState.exercises : []
+                };
+            }
+
+            function updateCloudBadge(status, label) {
+                const badge = document.getElementById('cloud-sync-badge');
+                if (!badge) return;
+                badge.textContent = label;
+                if (status === 'synced') {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-bold text-emerald-300 shrink-0';
+                } else if (status === 'saving') {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/40 text-[9px] font-bold text-blue-300 shrink-0';
+                } else {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0';
+                }
+            }
+
+            async function initCloudDatabase() {
+                if (appState.sheetsWebhookUrl) {
+                    updateSheetsWebhookStatusUI();
+                    await pullDataFromGoogleSheetsWebhook(false);
+                    updateCloudBadge('synced', '✓ Planilha');
+                } else {
+                    updateCloudBadge('synced', '✓ Ativo');
+                }
+            }
+
+            function saveStudentRecordToCloud(stu) {
+                if (!stu || !stu.id) return;
+                updateCloudBadge(appState.sheetsWebhookUrl ? 'synced' : 'synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Salvo');
+            }
+
+            function deleteStudentFromCloud(studentId) {
+                if (!studentId) return;
+                updateCloudBadge(appState.sheetsWebhookUrl ? 'synced' : 'synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Salvo');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast-banner');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(toastTimeoutId);
+                toastTimeoutId = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, 2600);
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function parseRestToSeconds(restStr) {
+                const s = String(restStr || '60s').trim().toLowerCase();
+                const minSec = s.match(/(\d+)\s*m(?:in)?\s*(\d+)?/);
+                if (minSec) {
+                    return (parseInt(minSec[1], 10) * 60) + (minSec[2] ? parseInt(minSec[2], 10) : 0);
+                }
+                const num = parseInt(s.replace(/[^\d]/g, ''), 10);
+                return num > 0 ? num : 60;
+            }
+
+            function parseNotesText(rawText) {
+                const lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+                let parsedStudent = '';
+                let parsedTitle = '';
+                const exercises = [];
+
+                lines.forEach(function (line) {
+                    const stuMatch = line.match(/^aluno\s*:\s*(.+)$/i);
+                    if (stuMatch) {
+                        parsedStudent = stuMatch[1].trim();
+                        return;
+                    }
+                    if (!parsedTitle && /^treino\b/i.test(line) && !/\d+\s*[xX×]\s*\d+/.test(line)) {
+                        parsedTitle = line;
+                        return;
+                    }
+
+                    let rest = '60s';
+                    let weight = 0;
+                    let sets = 3;
+                    let reps = '10-12';
+                    let working = line.replace(/^[-•*\d.)]+\s*/, '');
+
+                    const restMatch = working.match(/(?:^|\s)(\d+\s*m(?:in)?\s*\d*s?|\d+\s*s(?:eg)?)(?=\s|$)/i);
+                    if (restMatch) {
+                        rest = restMatch[1].replace(/\s+/g, '');
+                        working = working.replace(restMatch[0], ' ');
+                    }
+
+                    const weightMatch = working.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*kg(?=\s|$)/i);
+                    if (weightMatch) {
+                        weight = parseFloat(weightMatch[1].replace(',', '.')) || 0;
+                        working = working.replace(weightMatch[0], ' ');
+                    }
+
+                    const setsRepsMatch = working.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–a]\s*\d+)?)/);
+                    if (setsRepsMatch) {
+                        sets = Math.max(1, Math.min(20, parseInt(setsRepsMatch[1], 10) || 3));
+                        reps = setsRepsMatch[2].replace(/\s+/g, '');
+                        working = working.replace(setsRepsMatch[0], ' ');
+                    }
+
+                    const cleanName = working.replace(/\s{2,}/g, ' ').replace(/[-–:|]+$/, '').trim();
+                    if (cleanName) {
+                        exercises.push({
+                            id: 'ex_' + Date.now() + '_' + exercises.length + '_' + Math.random().toString(36).slice(2, 6),
+                            name: cleanName,
+                            sets: sets,
+                            reps: reps,
+                            weight: weight,
+                            rest: rest,
+                            notes: '',
+                            completedSets: new Array(sets).fill(false),
+                            mediaUrl: '',
+                            mediaType: 'image'
+                        });
+                    }
+                });
+
+                return {
+                    studentName: parsedStudent,
+                    workoutTitle: parsedTitle,
+                    exercises: exercises
+                };
+            }
+
+            function updateLiveNotesCounter() {
+                const badge = document.getElementById('notes-counter-badge');
+                if (!badge) return;
+                const parsed = parseNotesText(appState.rawNotes);
+                const count = parsed.exercises.length;
+                badge.textContent = count === 1 ? '1 exercício' : count + ' exercícios';
+            }
+
+            function compressImageForOcr(file, callback) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const maxDim = 1400;
+                        let w = img.width || 1024;
+                        let h = img.height || 1024;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        const base64Data = dataUrl.split(',')[1] || '';
+                        callback(base64Data, 'image/jpeg');
+                    };
+                    img.onerror = function () {
+                        const raw = String(e.target.result || '');
+                        const parts = raw.split(',');
+                        const mimeMatch = raw.match(/data:([^;]+);base64/);
+                        callback(parts[1] || '', mimeMatch ? mimeMatch[1] : (file.type || 'image/jpeg'));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            async function requestGeminiWithBackoff(url, payload, maxRetries) {
+                const retries = typeof maxRetries === 'number' ? maxRetries : 3;
+                let delayMs = 1000;
+                for (let attempt = 0; attempt <= retries; attempt++) {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if ((response.status === 429 || response.status >= 500) && attempt < retries) {
+                        await new Promise(function (resolve) { setTimeout(resolve, delayMs); });
+                        delayMs *= 2;
+                        continue;
+                    }
+                    throw new Error('HTTP ' + response.status);
+                }
+                throw new Error('Falha após tentativas');
+            }
+
+            window.scanPaperNotesFromPhoto = function (event) {
+                const input = event && event.target;
+                const file = input && input.files && input.files[0];
+                if (!file) return;
+
+                const statusBox = document.getElementById('paper-ocr-status');
+                const statusText = document.getElementById('paper-ocr-status-text');
+                if (statusBox) statusBox.classList.remove('hidden');
+                if (statusText) statusText.textContent = 'Processando foto da anotação no papel...';
+
+                compressImageForOcr(file, async function (base64ImageData, mimeType) {
+                    if (!base64ImageData) {
+                        if (statusBox) statusBox.classList.add('hidden');
+                        showToast('⚠️ Não foi possível ler a imagem selecionada');
+                        if (input) input.value = '';
+                        return;
+                    }
+
+                    try {
+                        if (statusText) statusText.textContent = 'Transcrevendo texto manuscrito para o bloco de notas...';
+                        const apiKey = '';
+                        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey;
+
+                        const systemPrompt = [
+                            'Você é um assistente especialista em transcrever anotações de treino escritas à mão em papel ou caderno para texto estruturado.',
+                            'Retorne APENAS o texto transcrito em português, linha por linha, preservando nomes de exercícios, séries, repetições (ex: 10-12 ou 12), cargas em kg e tempos de intervalo (ex: 60s ou 90s).',
+                            'Não adicione comentários introdutórios, markdown (```) nem explicações extras.'
+                        ].join(' ');
+
+                        const payload = {
+                            systemInstruction: {
+                                parts: [{ text: systemPrompt }]
+                            },
+                            contents: [
+                                {
+                                    role: 'user',
+                                    parts: [
+                                        { text: 'Transcreva exatamente o treino escrito nesta foto de papel para o bloco de notas:' },
+                                        {
+                                            inlineData: {
+                                                mimeType: mimeType || 'image/jpeg',
+                                                data: base64ImageData
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        };
+
+                        const result = await requestGeminiWithBackoff(apiUrl, payload, 3);
+                        const extractedText = (result &&
+                            result.candidates &&
+                            result.candidates[0] &&
+                            result.candidates[0].content &&
+                            result.candidates[0].content.parts &&
+                            result.candidates[0].content.parts[0] &&
+                            result.candidates[0].content.parts[0].text || '').trim();
+
+                        if (!extractedText) {
+                            throw new Error('Texto vazio');
+                        }
+
+                        const cleanText = extractedText.replace(/^```[a-zA-Z]*\s*/g, '').replace(/\s*```$/g, '').trim();
+                        const currentNotes = String(appState.rawNotes || '').trim();
+                        const mergedText = !currentNotes ? cleanText : (currentNotes + '\n\n' + cleanText);
+
+                        appState.rawNotes = mergedText;
+                        const ta = document.getElementById('raw-notes-input');
+                        if (ta) ta.value = mergedText;
+
+                        const parsed = parseNotesText(cleanText);
+                        if (parsed.studentName && !appState.studentName) {
+                            appState.studentName = parsed.studentName;
+                        }
+                        if (parsed.workoutTitle) {
+                            appState.workoutTitle = parsed.workoutTitle;
+                        }
+
+                        updateLiveNotesCounter();
+                        renderStudentHeader();
+                        persistState();
+                        showToast('📸 Anotação do papel copiada para o bloco de notas!');
+                    } catch (err) {
+                        showToast('⚠️ Não foi possível ler a foto. Tente com mais luz ou foco.');
+                    } finally {
+                        if (statusBox) statusBox.classList.add('hidden');
+                        if (input) input.value = '';
+                    }
+                });
+            };
+
+            window.convertNotesToWorkout = function () {
+                const parsed = parseNotesText(appState.rawNotes);
+                if (parsed.exercises.length === 0) {
+                    showToast('⚠️ Escreva ao menos 1 exercício nas anotações');
+                    return;
+                }
+                if (parsed.studentName) {
+                    appState.studentName = parsed.studentName;
+                    addRecentStudent(parsed.studentName);
+                }
+                if (parsed.workoutTitle) {
+                    appState.workoutTitle = parsed.workoutTitle;
+                }
+                appState.exercises = parsed.exercises;
+                persistState();
+                renderAll();
+                window.switchTab('workout');
+                showToast('⚡ Ficha gerada com ' + parsed.exercises.length + ' exercícios!');
+            };
+
+            function addRecentStudent(name) {
+                const clean = String(name || '').trim();
+                if (!clean) return;
+                appState.recentStudents = [clean].concat(
+                    appState.recentStudents.filter(function (n) { return n.toLowerCase() !== clean.toLowerCase(); })
+                ).slice(0, 6);
+            }
+
+            window.clearStudentName = function () {
+                appState.studentName = '';
+                const input = document.getElementById('student-name-input');
+                if (input) input.value = '';
+                const btnClear = document.getElementById('btn-clear-student');
+                if (btnClear) btnClear.classList.add('hidden');
+                persistState();
+            };
+
+            window.selectRecentStudent = function (name) {
+                appState.studentName = name;
+                renderStudentHeader();
+                persistState();
+            };
+
+            function renderStudentHeader() {
+                const stuInput = document.getElementById('student-name-input');
+                const titleInput = document.getElementById('workout-title-input');
+                const btnClear = document.getElementById('btn-clear-student');
+                const chipsEl = document.getElementById('recent-students-chips');
+
+                if (stuInput && stuInput.value !== appState.studentName) {
+                    stuInput.value = appState.studentName || '';
+                }
+                if (titleInput && titleInput.value !== appState.workoutTitle) {
+                    titleInput.value = appState.workoutTitle || '';
+                }
+                if (btnClear) {
+                    btnClear.classList.toggle('hidden', !(appState.studentName && appState.studentName.trim()));
+                }
+                if (chipsEl) {
+                    chipsEl.innerHTML = (appState.recentStudents || []).map(function (name) {
+                        const active = name === appState.studentName;
+                        return '<button type="button" onclick="window.selectRecentStudent(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ' +
+                            (active ? 'bg-blue-600/20 border-blue-500/50 text-blue-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200') +
+                            '">' + escapeHtml(name) + '</button>';
+                    }).join('');
+                }
+            }
+
+            function renderProgressBar() {
+                let totalSets = 0;
+                let doneSets = 0;
+                (appState.exercises || []).forEach(function (ex) {
+                    const count = Math.max(1, parseInt(ex.sets, 10) || 1);
+                    const arr = Array.isArray(ex.completedSets) ? ex.completedSets : [];
+                    totalSets += count;
+                    for (let i = 0; i < count; i++) {
+                        if (arr[i]) doneSets++;
+                    }
+                });
+                const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+                const label = document.getElementById('workout-progress-label');
+                const bar = document.getElementById('workout-progress-bar');
+                if (label) label.textContent = pct + '% (' + doneSets + '/' + totalSets + ' séries)';
+                if (bar) bar.style.width = pct + '%';
+            }
+
+            function renderExercisesList() {
+                const container = document.getElementById('exercises-list');
+                if (!container) return;
+
+                if (!appState.exercises || appState.exercises.length === 0) {
+                    container.innerHTML = '<div class="p-6 rounded-3xl bg-slate-900/70 border border-dashed border-slate-800 text-center space-y-2">' +
+                        '<p class="text-sm font-bold text-slate-300">Nenhum exercício na ficha</p>' +
+                        '<p class="text-xs text-slate-400">Escreva nas Anotações e clique em "Gerar Ficha de Treino" ou adicione manualmente.</p>' +
+                        '</div>';
+                    return;
+                }
+
+                container.innerHTML = appState.exercises.map(function (ex, idx) {
+                    const setsCount = Math.max(1, parseInt(ex.sets, 10) || 1);
+                    if (!Array.isArray(ex.completedSets) || ex.completedSets.length !== setsCount) {
+                        const prev = Array.isArray(ex.completedSets) ? ex.completedSets : [];
+                        ex.completedSets = Array.from({ length: setsCount }, function (_, i) { return Boolean(prev[i]); });
+                    }
+                    const allDone = ex.completedSets.every(Boolean);
+
+                    let setsHtml = '';
+                    for (let s = 0; s < setsCount; s++) {
+                        const checked = ex.completedSets[s];
+                        setsHtml += '<button type="button" onclick="window.toggleSetCompletion(\'' + ex.id + '\',' + s + ')" class="py-2 px-2.5 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1 ' +
+                            (checked
+                                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700') +
+                            '"><span>' + (checked ? '✓' : '○') + '</span><span>S' + (s + 1) + '</span></button>';
+                    }
+
+                    const mediaHtml = ex.mediaUrl
+                        ? '<div class="mt-2.5 relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">' +
+                            (ex.mediaType === 'video'
+                                ? '<video src="' + ex.mediaUrl + '" controls playsinline class="w-full max-h-48 object-cover"></video>'
+                                : '<img src="' + ex.mediaUrl + '" onclick="window.openLightbox(\'' + ex.mediaUrl + '\',\'image\')" class="w-full max-h-48 object-cover cursor-pointer">') +
+                            '<button type="button" onclick="window.removeExerciseMedia(\'' + ex.id + '\')" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[11px] font-bold text-rose-300">✕ Remover</button>' +
+                          '</div>'
+                        : '<div class="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800/90">' +
+                            '<button type="button" onclick="window.openLiveCamera(\'exercise\',\'' + ex.id + '\',\'photo\')" class="flex items-center gap-2 text-left text-xs font-semibold text-slate-300 hover:text-blue-300 transition">' +
+                                '<span class="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-sm">📷</span>' +
+                                '<span>Foto/Vídeo</span>' +
+                            '</button>' +
+                            '<div class="flex items-center gap-1.5">' +
+                                '<button type="button" onclick="window.openLiveCamera(\'exercise\',\'' + ex.id + '\',\'video\')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300">🎬 10s</button>' +
+                                '<label class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">📁<input type="file" accept="image/*,video/*" onchange="window.handleExerciseFileUpload(event,\'' + ex.id + '\')" class="hidden"></label>' +
+                            '</div>' +
+                          '</div>';
+
+                    return '<div class="p-3.5 rounded-3xl bg-slate-900/95 border ' + (allDone ? 'border-emerald-500/40' : 'border-slate-800') + ' space-y-3 shadow-md">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div class="min-w-0">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="w-6 h-6 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-extrabold flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+                                    '<h3 class="text-sm font-extrabold text-white leading-snug">' + escapeHtml(ex.name) + '</h3>' +
+                                '</div>' +
+                                (ex.notes ? '<p class="text-[11px] text-slate-400 mt-1 pl-8">' + escapeHtml(ex.notes) + '</p>' : '') +
+                            '</div>' +
+                            '<button type="button" onclick="window.openExerciseModal(\'' + ex.id + '\')" class="coach-only-action px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 shrink-0">Editar</button>' +
+                        '</div>' +
+
+                        '<div class="grid grid-cols-2 gap-2">' +
+                            '<div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-1">' +
+                                '<label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Séries</label>' +
+                                '<input type="number" min="1" max="20" value="' + setsCount + '" onchange="window.updateExerciseMetric(\'' + ex.id + '\',\'sets\',this.value)" class="w-full bg-transparent text-sm font-extrabold text-white focus:outline-none">' +
+                            '</div>' +
+                            '<div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-1">' +
+                                '<label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Reps</label>' +
+                                '<input type="text" value="' + escapeHtml(ex.reps) + '" onchange="window.updateExerciseMetric(\'' + ex.id + '\',\'reps\',this.value)" class="w-full bg-transparent text-sm font-extrabold text-white focus:outline-none">' +
+                            '</div>' +
+                            '<div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-1">' +
+                                '<div class="flex items-center justify-between">' +
+                                    '<label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Carga (kg)</label>' +
+                                    '<div class="flex items-center gap-1">' +
+                                        '<button type="button" onclick="window.adjustExerciseWeight(\'' + ex.id + '\',-2.5)" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">-2.5</button>' +
+                                        '<button type="button" onclick="window.adjustExerciseWeight(\'' + ex.id + '\',2.5)" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-blue-300">+2.5</button>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<input type="number" step="0.5" min="0" value="' + (ex.weight || 0) + '" onchange="window.updateExerciseMetric(\'' + ex.id + '\',\'weight\',this.value)" class="w-full bg-transparent text-sm font-extrabold text-blue-300 focus:outline-none">' +
+                            '</div>' +
+                            '<div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-1">' +
+                                '<div class="flex items-center justify-between">' +
+                                    '<label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Intervalo</label>' +
+                                    '<button type="button" onclick="window.startRestTimer(\'' + ex.id + '\')" class="px-1.5 py-0.5 rounded bg-blue-600/25 text-[10px] font-bold text-blue-300">⏱️ Iniciar</button>' +
+                                '</div>' +
+                                '<input type="text" value="' + escapeHtml(ex.rest || '60s') + '" onchange="window.updateExerciseMetric(\'' + ex.id + '\',\'rest\',this.value)" class="w-full bg-transparent text-sm font-extrabold text-emerald-300 focus:outline-none">' +
+                            '</div>' +
+                        '</div>' +
+
+                        '<div class="grid grid-cols-4 gap-1.5">' + setsHtml + '</div>' +
+                        mediaHtml +
+                    '</div>';
+                }).join('');
+
+                applyStudentModeVisibility();
+            }
+
+            window.updateExerciseMetric = function (exId, field, value) {
+                const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                if (!ex) return;
+                if (field === 'sets') {
+                    const n = Math.max(1, Math.min(20, parseInt(value, 10) || 1));
+                    ex.sets = n;
+                    const prev = Array.isArray(ex.completedSets) ? ex.completedSets : [];
+                    ex.completedSets = Array.from({ length: n }, function (_, i) { return Boolean(prev[i]); });
+                } else if (field === 'weight') {
+                    ex.weight = Math.max(0, parseFloat(value) || 0);
+                } else if (field === 'reps') {
+                    ex.reps = String(value || '').trim() || '10';
+                } else if (field === 'rest') {
+                    ex.rest = String(value || '').trim() || '60s';
+                }
+                persistState();
+                renderExercisesList();
+                renderProgressBar();
+            };
+
+            window.adjustExerciseWeight = function (exId, delta) {
+                const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                if (!ex) return;
+                ex.weight = Math.max(0, Math.round(((parseFloat(ex.weight) || 0) + delta) * 10) / 10);
+                persistState();
+                renderExercisesList();
+            };
+
+            window.toggleSetCompletion = function (exId, setIndex) {
+                const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                if (!ex || !Array.isArray(ex.completedSets)) return;
+                ex.completedSets[setIndex] = !ex.completedSets[setIndex];
+                if (ex.completedSets[setIndex]) {
+                    window.startRestTimer(exId);
+                }
+                persistState();
+                renderExercisesList();
+                renderProgressBar();
+            };
+
+            // Cronômetro de Descanso
+            function formatTimerClock(sec) {
+                const s = Math.max(0, Math.floor(sec));
+                const m = Math.floor(s / 60);
+                const r = s % 60;
+                return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+            }
+
+            function playTimerDoneBeep() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    [0, 0.22, 0.44].forEach(function (offset) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 880;
+                        gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + offset);
+                        osc.stop(ctx.currentTime + offset + 0.18);
+                    });
+                } catch (e) {
+                    // Ignora bloqueio de áudio
+                }
+            }
+
+            function updateTimerUI() {
+                const box = document.getElementById('floating-rest-timer');
+                const disp = document.getElementById('timer-countdown-display');
+                const nameEl = document.getElementById('timer-exercise-name');
+                const toggleBtn = document.getElementById('btn-timer-toggle');
+                if (!box) return;
+                if (restTimer.remaining <= 0 && !restTimer.intervalId) {
+                    box.classList.add('hidden');
+                    return;
+                }
+                box.classList.remove('hidden');
+                if (disp) disp.textContent = formatTimerClock(restTimer.remaining);
+                if (nameEl) nameEl.textContent = restTimer.exerciseName || 'Descanso';
+                if (toggleBtn) toggleBtn.textContent = restTimer.isPaused ? 'Retomar' : 'Pausar';
+            }
+
+            window.startRestTimer = function (exId) {
+                const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                const seconds = parseRestToSeconds(ex ? ex.rest : '60s');
+                clearInterval(restTimer.intervalId);
+                restTimer.remaining = seconds;
+                restTimer.isPaused = false;
+                restTimer.exerciseName = ex ? ex.name : 'Descanso';
+                updateTimerUI();
+
+                restTimer.intervalId = setInterval(function () {
+                    if (restTimer.isPaused) return;
+                    restTimer.remaining -= 1;
+                    if (restTimer.remaining <= 0) {
+                        clearInterval(restTimer.intervalId);
+                        restTimer.intervalId = null;
+                        restTimer.remaining = 0;
+                        playTimerDoneBeep();
+                        showToast('⏰ Descanso finalizado! Próxima série.');
+                    }
+                    updateTimerUI();
+                }, 1000);
+            };
+
+            window.adjustRestTimer = function (delta) {
+                restTimer.remaining = Math.max(5, restTimer.remaining + delta);
+                updateTimerUI();
+            };
+
+            window.toggleRestTimerPause = function () {
+                restTimer.isPaused = !restTimer.isPaused;
+                updateTimerUI();
+            };
+
+            window.stopRestTimer = function () {
+                clearInterval(restTimer.intervalId);
+                restTimer.intervalId = null;
+                restTimer.remaining = 0;
+                updateTimerUI();
+            };
+
+            // Ícone do App & Check-in & Mídias
+            function renderAppBrandIcon() {
+                const box = document.getElementById('app-brand-icon-box');
+                if (!box) return;
+                if (appState.appIconUrl) {
+                    box.innerHTML = '<img src="' + appState.appIconUrl + '" alt="Ícone" class="w-full h-full object-cover">';
+                }
+            }
+
+            window.handleAppIconUpload = function (event) {
+                const file = event.target && event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 256;
+                        canvas.height = 256;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 256, 256);
+                        appState.appIconUrl = canvas.toDataURL('image/jpeg', 0.86);
+                        renderAppBrandIcon();
+                        persistState();
+                        showToast('✅ Foto do ícone salva!');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            function renderWorkoutMediaPreview() {
+                const preview = document.getElementById('workout-photo-preview');
+                const btnRemove = document.getElementById('btn-remove-workout-photo');
+                if (btnRemove) btnRemove.classList.toggle('hidden', !appState.workoutMediaUrl);
+                if (!preview) return;
+                if (!appState.workoutMediaUrl) {
+                    preview.innerHTML = '';
+                    return;
+                }
+                preview.innerHTML = appState.workoutMediaType === 'video'
+                    ? '<video src="' + appState.workoutMediaUrl + '" controls playsinline class="w-full max-h-44 rounded-2xl border border-slate-800 object-cover"></video>'
+                    : '<img src="' + appState.workoutMediaUrl + '" onclick="window.openLightbox(\'' + appState.workoutMediaUrl + '\',\'image\')" class="w-full max-h-44 rounded-2xl border border-slate-800 object-cover cursor-pointer">';
+            }
+
+            window.removeWorkoutPhoto = function () {
+                appState.workoutMediaUrl = '';
+                appState.workoutMediaType = 'image';
+                renderWorkoutMediaPreview();
+                persistState();
+            };
+
+            window.removeExerciseMedia = function (exId) {
+                const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                if (!ex) return;
+                ex.mediaUrl = '';
+                ex.mediaType = 'image';
+                renderExercisesList();
+                persistState();
+            };
+
+            function readMediaFile(file, callback) {
+                if (!file) return;
+                const isVideo = file.type && file.type.indexOf('video/') === 0;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    callback(e.target.result, isVideo ? 'video' : 'image');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            window.handleWorkoutFileUpload = function (event) {
+                const file = event.target && event.target.files && event.target.files[0];
+                readMediaFile(file, function (url, type) {
+                    appState.workoutMediaUrl = url;
+                    appState.workoutMediaType = type;
+                    renderWorkoutMediaPreview();
+                    persistState();
+                    showToast('📎 Mídia anexada ao check-in');
+                });
+            };
+
+            window.handleExerciseFileUpload = function (event, exId) {
+                const file = event.target && event.target.files && event.target.files[0];
+                readMediaFile(file, function (url, type) {
+                    const ex = appState.exercises.find(function (item) { return item.id === exId; });
+                    if (!ex) return;
+                    ex.mediaUrl = url;
+                    ex.mediaType = type;
+                    renderExercisesList();
+                    persistState();
+                    showToast('📎 Mídia anexada ao exercício');
+                });
+            };
+
+            // Câmera Ao Vivo (Foto & Vídeo 10s)
+            function applyCapturedMedia(dataUrl, mediaType) {
+                if (liveCam.targetType === 'workout') {
+                    appState.workoutMediaUrl = dataUrl;
+                    appState.workoutMediaType = mediaType;
+                    renderWorkoutMediaPreview();
+                } else if (liveCam.targetType === 'exercise' && liveCam.targetId) {
+                    const ex = appState.exercises.find(function (item) { return item.id === liveCam.targetId; });
+                    if (ex) {
+                        ex.mediaUrl = dataUrl;
+                        ex.mediaType = mediaType;
+                        renderExercisesList();
+                    }
+                } else if (liveCam.targetType === 'modal') {
+                    modalDraft.mediaUrl = dataUrl;
+                    modalDraft.mediaType = mediaType;
+                    const st = document.getElementById('modal-photo-status');
+                    if (st) st.textContent = mediaType === 'video' ? '🎬 Vídeo 10s pronto' : '📷 Foto pronta';
+                }
+                persistState();
+            }
+
+            window.openLiveCamera = async function (targetType, targetId, initialMode) {
+                liveCam.targetType = targetType || 'workout';
+                liveCam.targetId = targetId || null;
+                const modal = document.getElementById('live-camera-modal');
+                const videoEl = document.getElementById('live-camera-video');
+                if (!modal || !videoEl) return;
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showToast('⚠️ Câmera não disponível neste navegador');
+                    return;
+                }
+
+                try {
+                    if (liveCam.stream) {
+                        liveCam.stream.getTracks().forEach(function (t) { t.stop(); });
+                    }
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: liveCam.facingMode },
+                        audio: initialMode === 'video'
+                    });
+                    liveCam.stream = stream;
+                    videoEl.srcObject = stream;
+                    modal.classList.remove('hidden');
+                    if (initialMode === 'video') {
+                        setTimeout(function () { window.toggleLiveVideoRecording(); }, 350);
+                    }
+                } catch (err) {
+                    showToast('⚠️ Permita o acesso à câmera nas configurações do navegador');
+                }
+            };
+
+            window.switchCameraFacing = function () {
+                liveCam.facingMode = liveCam.facingMode === 'environment' ? 'user' : 'environment';
+                window.openLiveCamera(liveCam.targetType, liveCam.targetId, 'photo');
+            };
+
+            window.closeLiveCamera = function () {
+                clearInterval(liveCam.recTimerId);
+                if (liveCam.recorder && liveCam.recorder.state !== 'inactive') {
+                    try { liveCam.recorder.stop(); } catch (e) {}
+                }
+                if (liveCam.stream) {
+                    liveCam.stream.getTracks().forEach(function (t) { t.stop(); });
+                    liveCam.stream = null;
+                }
+                const badge = document.getElementById('recording-badge');
+                if (badge) badge.classList.add('hidden');
+                const modal = document.getElementById('live-camera-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.captureLivePhoto = function () {
+                const videoEl = document.getElementById('live-camera-video');
+                if (!videoEl || !videoEl.videoWidth) return;
+                const canvas = document.createElement('canvas');
+                canvas.width = videoEl.videoWidth;
+                canvas.height = videoEl.videoHeight;
+                canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                applyCapturedMedia(dataUrl, 'image');
+                window.closeLiveCamera();
+                showToast('📷 Foto capturada!');
+            };
+
+            window.toggleLiveVideoRecording = function () {
+                if (liveCam.recorder && liveCam.recorder.state === 'recording') {
+                    liveCam.recorder.stop();
+                    return;
+                }
+                if (!liveCam.stream || typeof MediaRecorder === 'undefined') {
+                    showToast('⚠️ Gravação de vídeo não suportada neste aparelho');
+                    return;
+                }
+                liveCam.chunks = [];
+                liveCam.recSeconds = 10;
+                const badge = document.getElementById('recording-badge');
+                const secEl = document.getElementById('recording-seconds');
+                const btn = document.getElementById('btn-toggle-video-rec');
+                if (badge) badge.classList.remove('hidden');
+                if (secEl) secEl.textContent = '10';
+                if (btn) btn.textContent = '⏹️ Parar Gravação';
+
+                const recorder = new MediaRecorder(liveCam.stream);
+                liveCam.recorder = recorder;
+                recorder.ondataavailable = function (e) {
+                    if (e.data && e.data.size > 0) liveCam.chunks.push(e.data);
+                };
+                recorder.onstop = function () {
+                    clearInterval(liveCam.recTimerId);
+                    if (badge) badge.classList.add('hidden');
+                    if (btn) btn.textContent = '🎬 Gravar Vídeo 10s';
+                    const blob = new Blob(liveCam.chunks, { type: recorder.mimeType || 'video/webm' });
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        applyCapturedMedia(ev.target.result, 'video');
+                        window.closeLiveCamera();
+                        showToast('🎬 Vídeo de até 10s salvo!');
+                    };
+                    reader.readAsDataURL(blob);
+                };
+
+                recorder.start();
+                liveCam.recTimerId = setInterval(function () {
+                    liveCam.recSeconds -= 1;
+                    if (secEl) secEl.textContent = String(Math.max(0, liveCam.recSeconds));
+                    if (liveCam.recSeconds <= 0 && recorder.state === 'recording') {
+                        recorder.stop();
+                    }
+                }, 1000);
+            };
+
+            // Modal de Exercício
+            window.openExerciseModal = function (exId) {
+                editingExerciseId = exId || null;
+                const modal = document.getElementById('exercise-modal');
+                const title = document.getElementById('exercise-modal-title');
+                const delBtn = document.getElementById('btn-modal-delete-ex');
+                const statusEl = document.getElementById('modal-photo-status');
+
+                if (editingExerciseId) {
+                    const ex = appState.exercises.find(function (item) { return item.id === editingExerciseId; });
+                    if (!ex) return;
+                    if (title) title.textContent = 'Editar Exercício';
+                    document.getElementById('modal-ex-name').value = ex.name || '';
+                    document.getElementById('modal-ex-sets').value = ex.sets || 3;
+                    document.getElementById('modal-ex-reps').value = ex.reps || '10-12';
+                    document.getElementById('modal-ex-weight').value = ex.weight || 0;
+                    document.getElementById('modal-ex-rest').value = ex.rest || '60s';
+                    document.getElementById('modal-ex-notes').value = ex.notes || '';
+                    modalDraft = { mediaUrl: ex.mediaUrl || '', mediaType: ex.mediaType || 'image' };
+                    if (statusEl) statusEl.textContent = ex.mediaUrl ? 'Mídia anexada' : 'Sem foto/vídeo';
+                    if (delBtn) delBtn.classList.remove('hidden');
+                } else {
+                    if (title) title.textContent = 'Novo Exercício';
+                    document.getElementById('modal-ex-name').value = '';
+                    document.getElementById('modal-ex-sets').value = 3;
+                    document.getElementById('modal-ex-reps').value = '10-12';
+                    document.getElementById('modal-ex-weight').value = 0;
+                    document.getElementById('modal-ex-rest').value = '60s';
+                    document.getElementById('modal-ex-notes').value = '';
+                    modalDraft = { mediaUrl: '', mediaType: 'image' };
+                    if (statusEl) statusEl.textContent = 'Sem foto/vídeo';
+                    if (delBtn) delBtn.classList.add('hidden');
+                }
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeExerciseModal = function () {
+                const modal = document.getElementById('exercise-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.handleModalPhotoInput = function (event) {
+                const file = event.target && event.target.files && event.target.files[0];
+                readMediaFile(file, function (url, type) {
+                    modalDraft.mediaUrl = url;
+                    modalDraft.mediaType = type;
+                    const st = document.getElementById('modal-photo-status');
+                    if (st) st.textContent = type === 'video' ? '🎬 Vídeo anexado' : '📷 Foto anexada';
+                });
+            };
+
+            window.saveExerciseFromModal = function () {
+                const name = String(document.getElementById('modal-ex-name').value || '').trim();
+                if (!name) {
+                    showToast('⚠️ Informe o nome do exercício');
+                    return;
+                }
+                const sets = Math.max(1, Math.min(20, parseInt(document.getElementById('modal-ex-sets').value, 10) || 3));
+                const reps = String(document.getElementById('modal-ex-reps').value || '10-12').trim();
+                const weight = Math.max(0, parseFloat(document.getElementById('modal-ex-weight').value) || 0);
+                const rest = String(document.getElementById('modal-ex-rest').value || '60s').trim();
+                const notes = String(document.getElementById('modal-ex-notes').value || '').trim();
+
+                if (editingExerciseId) {
+                    const ex = appState.exercises.find(function (item) { return item.id === editingExerciseId; });
+                    if (ex) {
+                        ex.name = name;
+                        ex.sets = sets;
+                        ex.reps = reps;
+                        ex.weight = weight;
+                        ex.rest = rest;
+                        ex.notes = notes;
+                        ex.mediaUrl = modalDraft.mediaUrl;
+                        ex.mediaType = modalDraft.mediaType;
+                    }
+                } else {
+                    appState.exercises.push({
+                        id: 'ex_' + Date.now(),
+                        name: name,
+                        sets: sets,
+                        reps: reps,
+                        weight: weight,
+                        rest: rest,
+                        notes: notes,
+                        completedSets: new Array(sets).fill(false),
+                        mediaUrl: modalDraft.mediaUrl,
+                        mediaType: modalDraft.mediaType
+                    });
+                }
+
+                window.closeExerciseModal();
+                persistState();
+                renderExercisesList();
+                renderProgressBar();
+                showToast('✅ Exercício salvo!');
+            };
+
+            window.deleteExerciseFromModal = function () {
+                if (!editingExerciseId) return;
+                appState.exercises = appState.exercises.filter(function (item) { return item.id !== editingExerciseId; });
+                window.closeExerciseModal();
+                persistState();
+                renderExercisesList();
+                renderProgressBar();
+                showToast('🗑️ Exercício removido');
+            };
+
+            // Lightbox, Modo Aluno & WhatsApp
+            window.openLightbox = function (url, type) {
+                const modal = document.getElementById('media-lightbox-modal');
+                const content = document.getElementById('lightbox-content');
+                if (!modal || !content) return;
+                content.innerHTML = type === 'video'
+                    ? '<video src="' + url + '" controls autoplay class="max-h-[85vh] rounded-2xl"></video>'
+                    : '<img src="' + url + '" class="max-h-[85vh] rounded-2xl object-contain">';
+                modal.classList.remove('hidden');
+            };
+
+            window.closeLightbox = function () {
+                const modal = document.getElementById('media-lightbox-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            function applyStudentModeVisibility() {
+                const tabsBar = document.getElementById('coach-tabs-bar');
+                const bottomBar = document.getElementById('bottom-nav-bar');
+                const exitBtn = document.getElementById('btn-exit-student-mode');
+                const subtitle = document.getElementById('header-subtitle');
+                if (tabsBar) tabsBar.classList.toggle('hidden', appState.studentOnlyMode);
+                if (bottomBar) bottomBar.classList.toggle('hidden', appState.studentOnlyMode);
+                if (exitBtn) exitBtn.classList.toggle('hidden', !appState.studentOnlyMode);
+                if (subtitle) subtitle.textContent = appState.studentOnlyMode ? 'Ficha do Aluno' : 'Anotações & Ficha de Treino';
+                document.querySelectorAll('.coach-only-action').forEach(function (el) {
+                    el.classList.toggle('hidden', appState.studentOnlyMode);
+                });
+            }
+
+            window.setStudentOnlyMode = function (enabled) {
+                appState.studentOnlyMode = Boolean(enabled);
+                applyStudentModeVisibility();
+                window.switchTab('workout');
+                persistState();
+            };
+
+            window.openStudentShareModal = function () {
+                const modal = document.getElementById('student-share-modal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeStudentShareModal = function () {
+                const modal = document.getElementById('student-share-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.activateStudentViewNow = function () {
+                window.closeStudentShareModal();
+                window.setStudentOnlyMode(true);
+            };
+
+            function copyTextFallback(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+            }
+
+            window.copyStudentShareLink = function () {
+                const payload = {
+                    s: appState.studentName,
+                    t: appState.workoutTitle,
+                    e: appState.exercises.map(function (ex) {
+                        return { n: ex.name, s: ex.sets, r: ex.reps, w: ex.weight, d: ex.rest, o: ex.notes };
+                    })
+                };
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                const url = window.location.href.split('#')[0] + '#aluno=' + encoded;
+                copyTextFallback(url);
+                window.closeStudentShareModal();
+                showToast('🔗 Link da ficha do aluno copiado!');
+            };
+
+            function buildWhatsAppMessage() {
+                const lines = [];
+                if (appState.studentName) lines.push('*Aluno(a):* ' + appState.studentName);
+                lines.push('*' + (appState.workoutTitle || 'Ficha de Treino') + '*');
+                lines.push('');
+                (appState.exercises || []).forEach(function (ex, idx) {
+                    const carga = ex.weight > 0 ? ' • ' + ex.weight + 'kg' : '';
+                    lines.push((idx + 1) + '. *' + ex.name + '* — ' + ex.sets + 'x' + ex.reps + carga + ' (Desc: ' + (ex.rest || '60s') + ')');
+                    if (ex.notes) lines.push('   _' + ex.notes + '_');
+                });
+                return lines.join('\n');
+            }
+
+            window.openWhatsAppModal = function () {
+                const ta = document.getElementById('whatsapp-preview-text');
+                if (ta) ta.value = buildWhatsAppMessage();
+                const modal = document.getElementById('whatsapp-modal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeWhatsAppModal = function () {
+                const modal = document.getElementById('whatsapp-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.copyWhatsAppText = function () {
+                const ta = document.getElementById('whatsapp-preview-text');
+                copyTextFallback(ta ? ta.value : buildWhatsAppMessage());
+                showToast('📋 Ficha copiada!');
+            };
+
+            window.sendToWhatsAppApp = function () {
+                const ta = document.getElementById('whatsapp-preview-text');
+                const msg = ta ? ta.value : buildWhatsAppMessage();
+                const currentStudent = (appState.students || []).find(function (s) {
+                    return s.id === appState.selectedStudentId || (s.name && s.name.toLowerCase() === (appState.studentName || '').toLowerCase());
+                });
+                const digits = currentStudent && currentStudent.phone ? currentStudent.phone.replace(/\D/g, '') : '';
+                const phoneParam = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+                const waUrl = phoneParam
+                    ? 'https://wa.me/' + phoneParam + '?text=' + encodeURIComponent(msg)
+                    : 'https://wa.me/?text=' + encodeURIComponent(msg);
+                window.open(waUrl, '_blank');
+            };
+
+            // Cadastro e Seleção de Alunos
+            function syncActiveStudentRecord() {
+                if (!appState.selectedStudentId) return;
+                const stu = (appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; });
+                if (!stu) return;
+                if (appState.studentName && appState.studentName.trim()) {
+                    stu.name = appState.studentName.trim();
+                }
+                stu.rawNotes = appState.rawNotes;
+                stu.workoutTitle = appState.workoutTitle;
+                stu.workoutMediaUrl = appState.workoutMediaUrl || '';
+                stu.workoutMediaType = appState.workoutMediaType || 'image';
+                stu.exercises = Array.isArray(appState.exercises) ? appState.exercises : [];
+            }
+
+            function renderStudentsList() {
+                const listEl = document.getElementById('registered-students-list');
+                const badgeEl = document.getElementById('students-count-badge');
+                const activeNotesLabel = document.getElementById('notes-active-student-label');
+
+                if (activeNotesLabel) {
+                    activeNotesLabel.textContent = appState.studentName || 'Nenhum aluno selecionado';
+                }
+                if (badgeEl) {
+                    const count = (appState.students || []).length;
+                    badgeEl.textContent = count === 1 ? '1 aluno' : count + ' alunos';
+                }
+                if (!listEl) return;
+
+                if (!appState.students || appState.students.length === 0) {
+                    listEl.innerHTML = '<div class="p-5 rounded-3xl bg-slate-900/70 border border-dashed border-slate-800 text-center text-xs text-slate-400">Nenhum aluno cadastrado ainda. Preencha o formulário acima.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = appState.students.map(function (stu) {
+                    const isSelected = stu.id === appState.selectedStudentId;
+                    const exCount = Array.isArray(stu.exercises) ? stu.exercises.length : 0;
+                    return '<div class="p-3.5 rounded-3xl bg-slate-900/95 border ' + (isSelected ? 'border-blue-500/60' : 'border-slate-800') + ' space-y-2.5 shadow-md">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div class="min-w-0">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<h4 class="text-sm font-extrabold text-white truncate">' + escapeHtml(stu.name) + '</h4>' +
+                                    (isSelected ? '<span class="px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/40 text-[10px] font-bold text-blue-300 shrink-0">Ativo</span>' : '') +
+                                '</div>' +
+                                '<p class="text-[11px] text-slate-400 mt-0.5">' + escapeHtml(stu.goal || 'Hipertrofia') + (stu.phone ? ' • ' + escapeHtml(stu.phone) : '') + ' • ' + exCount + ' exerc.</p>' +
+                                (stu.notes ? '<p class="text-[11px] text-slate-500 mt-1 truncate">' + escapeHtml(stu.notes) + '</p>' : '') +
+                            '</div>' +
+                            '<div class="flex items-center gap-1 shrink-0">' +
+                                '<button type="button" onclick="window.editRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">Editar</button>' +
+                                '<button type="button" onclick="window.deleteRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-300">✕</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-2 gap-2">' +
+                            '<button type="button" onclick="window.selectStudentForNotes(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-extrabold text-blue-200 transition">📝 Fazer Anotações</button>' +
+                            '<button type="button" onclick="window.selectStudentForWorkout(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">📋 Ver Ficha</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            window.resetStudentForm = function () {
+                editingStudentId = null;
+                const nameEl = document.getElementById('reg-student-name');
+                const goalEl = document.getElementById('reg-student-goal');
+                const phoneEl = document.getElementById('reg-student-phone');
+                const notesEl = document.getElementById('reg-student-notes');
+                const cancelBtn = document.getElementById('btn-cancel-student-edit');
+                if (nameEl) nameEl.value = '';
+                if (goalEl) goalEl.value = 'Hipertrofia';
+                if (phoneEl) phoneEl.value = '';
+                if (notesEl) notesEl.value = '';
+                if (cancelBtn) cancelBtn.classList.add('hidden');
+            };
+
+            window.saveStudentAndGoToNotes = function () {
+                const nameEl = document.getElementById('reg-student-name');
+                const goalEl = document.getElementById('reg-student-goal');
+                const phoneEl = document.getElementById('reg-student-phone');
+                const notesEl = document.getElementById('reg-student-notes');
+                const name = String(nameEl && nameEl.value || '').trim();
+                if (!name) {
+                    showToast('⚠️ Informe o nome do aluno');
+                    return;
+                }
+                const goal = goalEl ? goalEl.value : 'Hipertrofia';
+                const phone = String(phoneEl && phoneEl.value || '').trim();
+                const notes = String(notesEl && notesEl.value || '').trim();
+
+                syncActiveStudentRecord();
+
+                let targetStudent = null;
+                if (editingStudentId) {
+                    targetStudent = appState.students.find(function (s) { return s.id === editingStudentId; });
+                    if (targetStudent) {
+                        targetStudent.name = name;
+                        targetStudent.goal = goal;
+                        targetStudent.phone = phone;
+                        targetStudent.notes = notes;
+                    }
+                } else {
+                    targetStudent = {
+                        id: 'stu_' + Date.now(),
+                        name: name,
+                        goal: goal,
+                        phone: phone,
+                        notes: notes,
+                        rawNotes: 'Treino A — \n',
+                        workoutTitle: 'Treino A',
+                        exercises: []
+                    };
+                    appState.students.unshift(targetStudent);
+                }
+
+                window.resetStudentForm();
+                if (targetStudent) {
+                    window.selectStudentForNotes(targetStudent.id);
+                    showToast('✅ Aluno ' + targetStudent.name + ' selecionado!');
+                }
+            };
+
+            window.editRegisteredStudent = function (studentId) {
+                const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+                if (!stu) return;
+                editingStudentId = stu.id;
+                document.getElementById('reg-student-name').value = stu.name || '';
+                document.getElementById('reg-student-goal').value = stu.goal || 'Hipertrofia';
+                document.getElementById('reg-student-phone').value = stu.phone || '';
+                document.getElementById('reg-student-notes').value = stu.notes || '';
+                const cancelBtn = document.getElementById('btn-cancel-student-edit');
+                if (cancelBtn) cancelBtn.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            window.deleteRegisteredStudent = function (studentId) {
+                appState.students = (appState.students || []).filter(function (s) { return s.id !== studentId; });
+                deleteStudentFromCloud(studentId);
+                if (appState.selectedStudentId === studentId) {
+                    const next = appState.students[0] || null;
+                    appState.selectedStudentId = next ? next.id : null;
+                    appState.studentName = next ? next.name : '';
+                    appState.rawNotes = next ? next.rawNotes : '';
+                    appState.workoutTitle = next ? next.workoutTitle : 'Treino A';
+                    appState.workoutMediaUrl = next ? (next.workoutMediaUrl || '') : '';
+                    appState.workoutMediaType = next ? (next.workoutMediaType || 'image') : 'image';
+                    appState.exercises = next ? (next.exercises || []) : [];
+                }
+                persistState();
+                renderAll();
+                showToast('🗑️ Aluno removido do banco de dados');
+            };
+
+            function loadStudentIntoWorkspace(studentId) {
+                syncActiveStudentRecord();
+                const stu = (appState.students || []).find(function (s) { return s.id === studentId; });
+                if (!stu) return;
+                appState.selectedStudentId = stu.id;
+                appState.studentName = stu.name || '';
+                appState.rawNotes = typeof stu.rawNotes === 'string' ? stu.rawNotes : '';
+                appState.workoutTitle = stu.workoutTitle || 'Treino A';
+                appState.workoutMediaUrl = stu.workoutMediaUrl || '';
+                appState.workoutMediaType = stu.workoutMediaType || 'image';
+                appState.exercises = Array.isArray(stu.exercises) ? stu.exercises : [];
+                addRecentStudent(stu.name);
+            }
+
+            window.selectStudentForNotes = function (studentId) {
+                loadStudentIntoWorkspace(studentId);
+                persistState();
+                renderAll();
+                window.switchTab('notes');
+            };
+
+            window.selectStudentForWorkout = function (studentId) {
+                loadStudentIntoWorkspace(studentId);
+                persistState();
+                renderAll();
+                window.switchTab('workout');
+            };
+
+            // Navegação entre Abas
+            window.switchTab = function (tabName) {
+                if (appState.studentOnlyMode) {
+                    tabName = 'workout';
+                }
+                const allowed = ['students', 'notes', 'workout'];
+                appState.activeTab = allowed.indexOf(tabName) !== -1 ? tabName : 'students';
+
+                const secStudents = document.getElementById('section-students');
+                const secNotes = document.getElementById('section-notes');
+                const secWorkout = document.getElementById('section-workout');
+                if (secStudents) secStudents.classList.toggle('hidden', appState.activeTab !== 'students');
+                if (secNotes) secNotes.classList.toggle('hidden', appState.activeTab !== 'notes');
+                if (secWorkout) secWorkout.classList.toggle('hidden', appState.activeTab !== 'workout');
+
+                const topBtns = {
+                    students: document.getElementById('tab-btn-students'),
+                    notes: document.getElementById('tab-btn-notes'),
+                    workout: document.getElementById('tab-btn-workout')
+                };
+                Object.keys(topBtns).forEach(function (key) {
+                    const btn = topBtns[key];
+                    if (!btn) return;
+                    const active = key === appState.activeTab;
+                    btn.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition ' +
+                        (active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200');
+                });
+
+                const bottomBtns = {
+                    students: document.getElementById('bottom-nav-students'),
+                    notes: document.getElementById('bottom-nav-notes'),
+                    workout: document.getElementById('bottom-nav-workout')
+                };
+                Object.keys(bottomBtns).forEach(function (key) {
+                    const btn = bottomBtns[key];
+                    if (!btn) return;
+                    const active = key === appState.activeTab;
+                    btn.className = 'py-2 px-1.5 rounded-2xl text-[11px] font-bold flex flex-col items-center gap-0.5 transition border ' +
+                        (active
+                            ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
+                            : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white');
+                });
+
+                renderStudentsList();
+                renderStudentHeader();
+                renderProgressBar();
+                renderExercisesList();
+                persistState();
+            };
+
+            function persistState() {
+                if (isApplyingRemoteSnapshot) return;
+                syncActiveStudentRecord();
+                const snapshot = buildSnapshotPayload();
+                writeLocalBackup(snapshot);
+
+                const currentStudent = (appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; });
+                if (currentStudent) {
+                    saveStudentRecordToCloud(currentStudent);
+                }
+                if (appState.sheetsWebhookUrl) {
+                    clearTimeout(cloudSaveTimeoutId);
+                    cloudSaveTimeoutId = setTimeout(function () {
+                        pushDataToGoogleSheetsWebhook(false);
+                    }, 900);
+                }
+            }
+
+            // Planilha Excel (.xls) & Integração Google Planilhas / Google Sites
+            function sanitizeRepsValue(val) {
+                if (val == null) return '10-12';
+                if (val instanceof Date && !isNaN(val.getTime())) {
+                    var day = val.getDate();
+                    var month = val.getMonth() + 1;
+                    return day + '-' + month;
+                }
+                var str = String(val).trim();
+                if (!str) return '10-12';
+                // Detecta string de data gerada por Date.toString() (ex: "Thu Dec 10 2026 ...")
+                if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{4}/i.test(str)) {
+                    var parsedDate = new Date(str);
+                    if (!isNaN(parsedDate.getTime())) {
+                        return parsedDate.getDate() + '-' + (parsedDate.getMonth() + 1);
+                    }
+                }
+                // Detecta datas em formato DD/MM/YYYY ou YYYY-MM-DD interpretadas indevidamente pelo Sheets/Excel
+                var isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+                if (isoMatch) {
+                    return parseInt(isoMatch[3], 10) + '-' + parseInt(isoMatch[2], 10);
+                }
+                var brDateMatch = str.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$/);
+                if (brDateMatch && !/\d+\s*[-–]\s*\d+/.test(str)) {
+                    return parseInt(brDateMatch[1], 10) + '-' + parseInt(brDateMatch[2], 10);
+                }
+                return str;
+            }
+
+            function formatRepsForSpreadsheet(repsVal) {
+                var clean = sanitizeRepsValue(repsVal);
+                // Prefixo com apóstrofo ajuda Excel e Google Planilhas a manter "10-12" como texto sem converter em data
+                if (/^\d+\s*[-–]\s*\d+$/.test(clean)) {
+                    return "'" + clean.replace(/\s+/g, '');
+                }
+                return clean;
+            }
+
+            function buildSpreadsheetRows() {
+                syncActiveStudentRecord();
+                const rows = [];
+                const nowStr = new Date().toLocaleString('pt-BR');
+
+                (appState.students || []).forEach(function (stu) {
+                    const exList = Array.isArray(stu.exercises) ? stu.exercises : [];
+                    if (exList.length === 0) {
+                        rows.push({
+                            alunoId: stu.id || '',
+                            alunoNome: stu.name || '',
+                            objetivo: stu.goal || 'Hipertrofia',
+                            whatsapp: stu.phone || '',
+                            observacoesAluno: stu.notes || '',
+                            tituloTreino: stu.workoutTitle || 'Treino A',
+                            ordemExercicio: 0,
+                            exercicio: '(Sem exercícios cadastrados)',
+                            series: 0,
+                            repeticoes: '',
+                            cargaKg: 0,
+                            intervalo: '',
+                            notasExercicio: '',
+                            seriesConcluidas: '0/0',
+                            anotacoesBrutas: stu.rawNotes || '',
+                            atualizadoEm: nowStr
+                        });
+                    } else {
+                        exList.forEach(function (ex, idx) {
+                            const totalS = Math.max(1, parseInt(ex.sets, 10) || 1);
+                            const doneS = Array.isArray(ex.completedSets) ? ex.completedSets.filter(Boolean).length : 0;
+                            rows.push({
+                                alunoId: stu.id || '',
+                                alunoNome: stu.name || '',
+                                objetivo: stu.goal || 'Hipertrofia',
+                                whatsapp: stu.phone || '',
+                                observacoesAluno: stu.notes || '',
+                                tituloTreino: stu.workoutTitle || 'Treino A',
+                                ordemExercicio: idx + 1,
+                                exercicio: ex.name || '',
+                            series: totalS,
+                            repeticoes: sanitizeRepsValue(ex.reps),
+                            cargaKg: parseFloat(ex.weight) || 0,
+                                intervalo: ex.rest || '60s',
+                                notasExercicio: ex.notes || '',
+                                seriesConcluidas: doneS + '/' + totalS,
+                                anotacoesBrutas: idx === 0 ? (stu.rawNotes || '') : '',
+                                atualizadoEm: nowStr
+                            });
+                        });
+                    }
+                });
+                return rows;
+            }
+
+            window.exportToExcelWorkbook = function () {
+                syncActiveStudentRecord();
+                const rows = buildSpreadsheetRows();
+                const students = appState.students || [];
+
+                const htmlWorkbook = [
+                    '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">',
+                    '<head><meta charset="UTF-8">',
+                    '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets>',
+                    '<x:ExcelWorksheet><x:Name>Fichas_e_Alunos</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>',
+                    '</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->',
+                    '<style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt;}th{background:#1e3a8a;color:#ffffff;font-weight:bold;border:1px solid #94a3b8;padding:6px 10px;}td{border:1px solid #cbd5e1;padding:5px 8px;vertical-align:top;}</style>',
+                    '</head><body>',
+                    '<table><thead><tr>',
+                    '<th>ID_Aluno</th><th>Aluno</th><th>Objetivo</th><th>WhatsApp</th><th>Observacoes_Aluno</th>',
+                    '<th>Titulo_Treino</th><th>Ordem</th><th>Exercicio</th><th>Series</th><th>Repeticoes</th>',
+                    '<th>Carga_kg</th><th>Intervalo</th><th>Observacoes_Exercicio</th><th>Progresso</th><th>Anotacoes_Bloco</th><th>Atualizado_Em</th>',
+                    '</tr></thead><tbody>'
+                ];
+
+                rows.forEach(function (r) {
+                    htmlWorkbook.push(
+                        '<tr>' +
+                        '<td>' + escapeHtml(r.alunoId) + '</td>' +
+                        '<td>' + escapeHtml(r.alunoNome) + '</td>' +
+                        '<td>' + escapeHtml(r.objetivo) + '</td>' +
+                        '<td>' + escapeHtml(r.whatsapp) + '</td>' +
+                        '<td>' + escapeHtml(r.observacoesAluno) + '</td>' +
+                        '<td>' + escapeHtml(r.tituloTreino) + '</td>' +
+                        '<td>' + r.ordemExercicio + '</td>' +
+                        '<td>' + escapeHtml(r.exercicio) + '</td>' +
+                        '<td>' + r.series + '</td>' +
+                        '<td style="mso-number-format:\'@\'">' + escapeHtml(formatRepsForSpreadsheet(r.repeticoes)) + '</td>' +
+                        '<td>' + String(r.cargaKg).replace('.', ',') + '</td>' +
+                        '<td>' + escapeHtml(r.intervalo) + '</td>' +
+                        '<td>' + escapeHtml(r.notasExercicio) + '</td>' +
+                        '<td>' + escapeHtml(r.seriesConcluidas) + '</td>' +
+                        '<td>' + escapeHtml(r.anotacoesBrutas).replace(/\n/g, ' | ') + '</td>' +
+                        '<td>' + escapeHtml(r.atualizadoEm) + '</td>' +
+                        '</tr>'
+                    );
+                });
+
+                htmlWorkbook.push('</tbody></table></body></html>');
+
+                const blob = new Blob(['\ufeff' + htmlWorkbook.join('')], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateTag = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = 'FitNote_Pro_Banco_Dados_' + dateTag + '.xls';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+                showToast('📥 Planilha Excel baixada (' + students.length + ' alunos)!');
+            };
+
+            window.copySpreadsheetTableForGoogleSheets = function () {
+                const rows = buildSpreadsheetRows();
+                const headers = [
+                    'ID_Aluno', 'Aluno', 'Objetivo', 'WhatsApp', 'Observacoes_Aluno',
+                    'Titulo_Treino', 'Ordem', 'Exercicio', 'Series', 'Repeticoes',
+                    'Carga_kg', 'Intervalo', 'Observacoes_Exercicio', 'Progresso', 'Anotacoes_Bloco', 'Atualizado_Em'
+                ];
+                const tsvLines = [headers.join('\t')];
+                rows.forEach(function (r) {
+                    const cols = [
+                        r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
+                        r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, formatRepsForSpreadsheet(r.repeticoes),
+                        String(r.cargaKg).replace('.', ','), r.intervalo, r.notasExercicio, r.seriesConcluidas,
+                        String(r.anotacoesBrutas || '').replace(/\r?\n/g, ' | '), r.atualizadoEm
+                    ].map(function (v) {
+                        return String(v == null ? '' : v).replace(/\t/g, ' ');
+                    });
+                    tsvLines.push(cols.join('\t'));
+                });
+                copyTextFallback(tsvLines.join('\n'));
+                showToast('📋 Tabela copiada! Cole (Ctrl+V) na célula A1 do Google Planilhas');
+            };
+
+            window.importFromSpreadsheetFile = function (event) {
+                const file = event.target && event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const content = String(e.target.result || '');
+                        const importedStudentsMap = {};
+
+                        if (content.indexOf('<table') !== -1) {
+                            const parser = new DOMParser();
+                            const docHtml = parser.parseFromString(content, 'text/html');
+                            const trs = Array.from(docHtml.querySelectorAll('tbody tr'));
+                            trs.forEach(function (tr) {
+                                const cells = Array.from(tr.querySelectorAll('td')).map(function (td) { return td.textContent.trim(); });
+                                if (cells.length < 8) return;
+                                ingestImportedRow(importedStudentsMap, cells);
+                            });
+                        } else {
+                            const lines = content.split(/\r?\n/).filter(Boolean);
+                            const sep = (lines[0] || '').indexOf('\t') !== -1 ? '\t' : ((lines[0] || '').indexOf(';') !== -1 ? ';' : ',');
+                            lines.slice(1).forEach(function (line) {
+                                const cells = line.split(sep).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+                                if (cells.length < 8) return;
+                                ingestImportedRow(importedStudentsMap, cells);
+                            });
+                        }
+
+                        const importedList = Object.values(importedStudentsMap);
+                        if (importedList.length === 0) {
+                            showToast('⚠️ Nenhum registro válido encontrado na planilha');
+                            return;
+                        }
+
+                        const mergedStudents = Array.isArray(appState.students) ? appState.students.slice() : [];
+                        importedList.forEach(function (impStu) {
+                            const existingIdx = mergedStudents.findIndex(function (s) {
+                                return s.id === impStu.id || s.name.toLowerCase() === impStu.name.toLowerCase();
+                            });
+                            if (existingIdx !== -1) {
+                                const prevStu = mergedStudents[existingIdx];
+                                mergedStudents[existingIdx] = Object.assign({}, prevStu, impStu, {
+                                    id: prevStu.id || impStu.id
+                                });
+                            } else {
+                                mergedStudents.unshift(impStu);
+                            }
+                        });
+
+                        appState.students = mergedStudents;
+                        appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
+                        loadStudentIntoWorkspace(importedList[0].id);
+                        persistState();
+                        renderAll();
+                        showToast('✅ ' + importedList.length + ' aluno(s) importados da planilha!');
+                    } catch (err) {
+                        showToast('⚠️ Erro ao ler o arquivo da planilha');
+                    }
+                };
+                reader.readAsText(file, 'UTF-8');
+            };
+
+            function ingestImportedRow(mapObj, cells) {
+                const stuId = cells[0] || ('stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+                const stuName = cells[1] || '';
+                if (!stuName || isExampleMarianaStudent({ id: stuId, name: stuName })) {
+                    return;
+                }
+                const key = stuName.toLowerCase();
+                if (!mapObj[key]) {
+                    mapObj[key] = {
+                        id: stuId,
+                        name: stuName,
+                        goal: cells[2] || 'Hipertrofia',
+                        phone: cells[3] || '',
+                        notes: cells[4] || '',
+                        workoutTitle: cells[5] || 'Treino A',
+                        rawNotes: (cells[14] || '').replace(/\s*\|\s*/g, '\n'),
+                        exercises: []
+                    };
+                }
+                const exName = cells[7] || '';
+                if (exName && exName !== '(Sem exercícios cadastrados)') {
+                    const sets = Math.max(1, parseInt(cells[8], 10) || 3);
+                    const rawReps = String(cells[9] || '10').replace(/^'+/, '').trim();
+                    mapObj[key].exercises.push({
+                        id: 'ex_imp_' + Date.now() + '_' + mapObj[key].exercises.length,
+                        name: exName,
+                        sets: sets,
+                        reps: sanitizeRepsValue(rawReps),
+                        weight: parseFloat(String(cells[10] || '0').replace(',', '.')) || 0,
+                        rest: cells[11] || '60s',
+                        notes: cells[12] || '',
+                        completedSets: new Array(sets).fill(false),
+                        mediaUrl: '',
+                        mediaType: 'image'
+                    });
+                }
+            }
+
+            function updateSheetsWebhookStatusUI() {
+                const statusEl = document.getElementById('sheets-webhook-status');
+                const inputEl = document.getElementById('sheets-webhook-url-input');
+                const pullBtn = document.getElementById('btn-pull-google-sheets');
+                if (inputEl && appState.sheetsWebhookUrl && inputEl.value !== appState.sheetsWebhookUrl) {
+                    inputEl.value = appState.sheetsWebhookUrl;
+                }
+                if (pullBtn) {
+                    pullBtn.classList.toggle('hidden', !appState.sheetsWebhookUrl);
+                }
+                if (statusEl) {
+                    if (appState.sheetsWebhookUrl) {
+                        statusEl.textContent = '● Planilha Google ativa';
+                        statusEl.className = 'text-[10px] font-bold text-emerald-400';
+                    } else {
+                        statusEl.textContent = 'Sem webhook ativo';
+                        statusEl.className = 'text-[10px] font-semibold text-slate-500';
+                    }
+                }
+            }
+
+            window.openSheetsLinkModal = function () {
+                updateSheetsWebhookStatusUI();
+                const modal = document.getElementById('sheets-link-modal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeSheetsLinkModal = function () {
+                const modal = document.getElementById('sheets-link-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.saveSheetsWebhookUrl = function () {
+                const inputEl = document.getElementById('sheets-webhook-url-input');
+                appState.sheetsWebhookUrl = String(inputEl && inputEl.value || '').trim();
+                updateSheetsWebhookStatusUI();
+                if (db && currentUser) {
+                    const profileDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'app_settings', 'profile');
+                    setDoc(profileDoc, { sheetsWebhookUrl: appState.sheetsWebhookUrl, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+                }
+                if (appState.sheetsWebhookUrl) {
+                    pushDataToGoogleSheetsWebhook(true);
+                } else {
+                    showToast('🔗 Link removido');
+                }
+            };
+
+            function pushDataToGoogleSheetsWebhook(notifyUser) {
+                if (!appState.sheetsWebhookUrl) return;
+                const rows = buildSpreadsheetRows();
+                fetch(appState.sheetsWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source: 'FitNotePro', rows: rows })
+                }).then(function () {
+                    if (notifyUser) showToast('✅ Dados enviados ao Google Planilhas!');
+                }).catch(function () {
+                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao link');
+                });
+            }
+
+            window.pullDataFromGoogleSheetsWebhook = async function (notifyUser) {
+                if (!appState.sheetsWebhookUrl) {
+                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
+                    return;
+                }
+                try {
+                    if (notifyUser) showToast('🔄 Buscando dados da Planilha Google...');
+                    const res = await fetch(appState.sheetsWebhookUrl + '?action=read&t=' + Date.now());
+                    const data = await res.json();
+                    const rows = Array.isArray(data && data.rows) ? data.rows : [];
+                    if (rows.length === 0) {
+                        if (notifyUser) showToast('ℹ️ A planilha ainda está vazia');
+                        return;
+                    }
+                    const importedMap = {};
+                    rows.forEach(function (r) {
+                        const cells = [
+                            r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
+                            r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, r.repeticoes,
+                            r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,
+                            r.anotacoesBrutas, r.atualizadoEm
+                        ];
+                        ingestImportedRow(importedMap, cells);
+                    });
+                    const list = Object.values(importedMap);
+                    if (list.length > 0) {
+                        appState.students = list;
+                        list.forEach(function (stu) { saveStudentRecordToCloud(stu); });
+                        loadStudentIntoWorkspace(list[0].id);
+                        renderAll();
+                        if (notifyUser) showToast('✅ ' + list.length + ' aluno(s) carregados da Planilha!');
+                    }
+                } catch (err) {
+                    if (notifyUser) showToast('⚠️ Atualize o Script no Google com a nova versão (doGet)');
+                }
+            };
+
+            window.copyAppsScriptCode = function () {
+                const scriptCode = [
+                    'function doGet(e) {',
+                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
+                    '  var values = sheet.getDataRange().getValues();',
+                    '  var rows = [];',
+                    '  for (var i = 1; i < values.length; i++) {',
+                    '    var r = values[i];',
+                    '    if (!r[1]) continue;',
+                    '    rows.push({',
+                    '      alunoId: String(r[0] || ""), alunoNome: String(r[1] || ""), objetivo: String(r[2] || ""),',
+                    '      whatsapp: String(r[3] || ""), observacoesAluno: String(r[4] || ""), tituloTreino: String(r[5] || ""),',
+                    '      ordemExercicio: r[6] || 0, exercicio: String(r[7] || ""), series: r[8] || 0,',
+                    '      repeticoes: r[9] instanceof Date ? (r[9].getDate() + "-" + (r[9].getMonth() + 1)) : String(r[9] || "").replace(/^\'+/, ""), cargaKg: r[10] || 0, intervalo: String(r[11] || ""),',
+                    '      notasExercicio: String(r[12] || ""), seriesConcluidas: String(r[13] || ""),',
+                    '      anotacoesBrutas: String(r[14] || ""), atualizadoEm: String(r[15] || "")',
+                    '    });',
+                    '  }',
+                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: rows }))',
+                    '    .setMimeType(ContentService.MimeType.JSON);',
+                    '}',
+                    '',
+                    'function doPost(e) {',
+                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
+                    '  var payload = JSON.parse(e.postData.contents);',
+                    '  var rows = payload.rows || [];',
+                    '  sheet.clearContents();',
+                    '  sheet.appendRow(["ID_Aluno","Aluno","Objetivo","WhatsApp","Observacoes_Aluno","Titulo_Treino","Ordem","Exercicio","Series","Repeticoes","Carga_kg","Intervalo","Observacoes_Exercicio","Progresso","Anotacoes_Bloco","Atualizado_Em"]);',
+                    '  rows.forEach(function(r) {',
+                    '    sheet.appendRow([r.alunoId,r.alunoNome,r.objetivo,r.whatsapp,r.observacoesAluno,r.tituloTreino,r.ordemExercicio,r.exercicio,r.series,r.repeticoes,r.cargaKg,r.intervalo,r.notasExercicio,r.seriesConcluidas,r.anotacoesBrutas,r.atualizadoEm]);',
+                    '  });',
+                    '  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);',
+                    '}'
+                ].join('\n');
+                copyTextFallback(scriptCode);
+                showToast('📜 Script bidirecional (doGet + doPost) copiado!');
+            };
+
+            window.closeSheetsLinkModal = function () {
+                const modal = document.getElementById('sheets-link-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.saveSheetsWebhookUrl = function () {
+                const inputEl = document.getElementById('sheets-webhook-url-input');
+                appState.sheetsWebhookUrl = String(inputEl && inputEl.value || '').trim();
+                updateSheetsWebhookStatusUI();
+                if (appState.sheetsWebhookUrl) {
+                    updateCloudBadge('synced', '✓ Planilha');
+                    pushDataToGoogleSheetsWebhook(true);
+                } else {
+                    updateCloudBadge('synced', '✓ Ativo');
+                    showToast('🔗 Link removido');
+                }
+            };
+
+            function pushDataToGoogleSheetsWebhook(notifyUser) {
+                if (!appState.sheetsWebhookUrl) return;
+                const rows = buildSpreadsheetRows();
+                updateCloudBadge('saving', '● Gravando');
+                fetch(appState.sheetsWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ source: 'FitNotePro', rows: rows })
+                }).then(function () {
+                    updateCloudBadge('synced', '✓ Planilha');
+                    if (notifyUser) showToast('✅ Dados salvos na Planilha Google!');
+                }).catch(function () {
+                    updateCloudBadge('offline', '● Erro Sync');
+                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao link');
+                });
+            }
+
+            window.pullDataFromGoogleSheetsWebhook = async function (notifyUser) {
+                if (!appState.sheetsWebhookUrl) {
+                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
+                    return;
+                }
+                try {
+                    updateCloudBadge('saving', '● Carregando');
+                    if (notifyUser) showToast('🔄 Buscando dados da Planilha Google...');
+                    const separator = appState.sheetsWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
+                    const res = await fetch(appState.sheetsWebhookUrl + separator + 'action=read&t=' + Date.now(), {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    const text = await res.text();
+                    const data = JSON.parse(text);
+                    const rows = Array.isArray(data && data.rows) ? data.rows : [];
+                    if (rows.length === 0) {
+                        updateCloudBadge('synced', '✓ Planilha');
+                        if (notifyUser) showToast('ℹ️ A planilha ainda está vazia');
+                        return;
+                    }
+                    const importedMap = {};
+                    rows.forEach(function (r) {
+                        const cells = [
+                            r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
+                            r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, r.repeticoes,
+                            r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,
+                            r.anotacoesBrutas, r.atualizadoEm
+                        ];
+                        ingestImportedRow(importedMap, cells);
+                    });
+                    const list = Object.values(importedMap);
+                    if (list.length > 0) {
+                        isApplyingRemoteSnapshot = true;
+                        const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
+                            return s && !isExampleMarianaStudent(s);
+                        });
+                        list.forEach(function (sheetStu) {
+                            if (!sheetStu || isExampleMarianaStudent(sheetStu)) return;
+                            const idx = mergedStudents.findIndex(function (s) {
+                                return (s.id && sheetStu.id && s.id === sheetStu.id) ||
+                                    (s.name && sheetStu.name && s.name.toLowerCase() === sheetStu.name.toLowerCase());
+                            });
+                            if (idx !== -1) {
+                                mergedStudents[idx] = Object.assign({}, mergedStudents[idx], sheetStu, {
+                                    id: mergedStudents[idx].id || sheetStu.id
+                                });
+                            } else {
+                                mergedStudents.unshift(sheetStu);
+                            }
+                        });
+                        appState.students = mergedStudents;
+                        appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
+                        if (!appState.selectedStudentId || !mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; })) {
+                            if (mergedStudents[0]) {
+                                loadStudentIntoWorkspace(mergedStudents[0].id);
+                            } else {
+                                appState.selectedStudentId = null;
+                                appState.studentName = '';
+                                appState.rawNotes = '';
+                                appState.exercises = [];
+                            }
+                        } else {
+                            const activeStu = mergedStudents.find(function (s) { return s.id === appState.selectedStudentId; });
+                            if (activeStu) {
+                                appState.studentName = activeStu.name || '';
+                                appState.rawNotes = typeof activeStu.rawNotes === 'string' ? activeStu.rawNotes : '';
+                                appState.workoutTitle = activeStu.workoutTitle || 'Treino A';
+                                appState.exercises = Array.isArray(activeStu.exercises) ? activeStu.exercises : [];
+                            }
+                        }
+                        renderAll();
+                        isApplyingRemoteSnapshot = false;
+                        writeLocalBackup(buildSnapshotPayload());
+                        updateCloudBadge('synced', '✓ Planilha');
+                        if (notifyUser) showToast('✅ ' + mergedStudents.length + ' aluno(s) carregados da Planilha!');
+                    } else {
+                        isApplyingRemoteSnapshot = true;
+                        appState.students = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
+                            return s && !isExampleMarianaStudent(s);
+                        });
+                        if (isExampleMarianaStudent(appState.studentName) || isExampleMarianaStudent(appState.selectedStudentId)) {
+                            appState.selectedStudentId = null;
+                            appState.studentName = '';
+                            appState.rawNotes = '';
+                            appState.exercises = [];
+                        }
+                        renderAll();
+                        isApplyingRemoteSnapshot = false;
+                        writeLocalBackup(buildSnapshotPayload());
+                        updateCloudBadge('synced', '✓ Planilha');
+                    }
+                } catch (err) {
+                    updateCloudBadge('offline', '● Erro Leitura');
+                    if (notifyUser) showToast('⚠️ Verifique se implantou como "Qualquer pessoa" no Apps Script');
+                }
+            };
+
+            window.copyAppsScriptCode = function () {
+                const scriptCode = [
+                    'function doGet(e) {',
+                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
+                    '  var values = sheet.getDataRange().getValues();',
+                    '  var rows = [];',
+                    '  for (var i = 1; i < values.length; i++) {',
+                    '    var r = values[i];',
+                    '    if (!r[1]) continue;',
+                    '    rows.push({',
+                    '      alunoId: String(r[0] || ""), alunoNome: String(r[1] || ""), objetivo: String(r[2] || ""),',
+                    '      whatsapp: String(r[3] || ""), observacoesAluno: String(r[4] || ""), tituloTreino: String(r[5] || ""),',
+                    '      ordemExercicio: r[6] || 0, exercicio: String(r[7] || ""), series: r[8] || 0,',
+                    '      repeticoes: String(r[9] || ""), cargaKg: r[10] || 0, intervalo: String(r[11] || ""),',
+                    '      notasExercicio: String(r[12] || ""), seriesConcluidas: String(r[13] || ""),',
+                    '      anotacoesBrutas: String(r[14] || ""), atualizadoEm: String(r[15] || "")',
+                    '    });',
+                    '  }',
+                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: rows }))',
+                    '    .setMimeType(ContentService.MimeType.JSON);',
+                    '}',
+                    '',
+                    'function doPost(e) {',
+                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
+                    '  var payload = JSON.parse(e.postData.contents);',
+                    '  var rows = payload.rows || [];',
+                    '  sheet.clearContents();',
+                    '  sheet.appendRow(["ID_Aluno","Aluno","Objetivo","WhatsApp","Observacoes_Aluno","Titulo_Treino","Ordem","Exercicio","Series","Repeticoes","Carga_kg","Intervalo","Observacoes_Exercicio","Progresso","Anotacoes_Bloco","Atualizado_Em"]);',
+                    '  rows.forEach(function(r) {',
+                    '    sheet.appendRow([r.alunoId,r.alunoNome,r.objetivo,r.whatsapp,r.observacoesAluno,r.tituloTreino,r.ordemExercicio,r.exercicio,r.series,r.repeticoes,r.cargaKg,r.intervalo,r.notasExercicio,r.seriesConcluidas,r.anotacoesBrutas,r.atualizadoEm]);',
+                    '  });',
+                    '  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);',
+                    '}'
+                ].join('\n');
+                copyTextFallback(scriptCode);
+                showToast('📜 Script bidirecional (doGet + doPost) copiado!');
+            };
+
+            window.copyConfiguredHtmlForGoogleSites = function () {
+                if (!appState.sheetsWebhookUrl) {
+                    showToast('⚠️ Cole e salve sua URL /exec do Google Apps Script primeiro!');
+                    return;
+                }
+                const savedUrl = String(appState.sheetsWebhookUrl || '').trim();
+                window.closeSheetsLinkModal();
+                window.closeWhatsAppModal();
+                window.closeStudentShareModal();
+                window.closeExerciseModal();
+                window.closeLightbox();
+
+                ['sheets-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+
+                const cloneDoc = document.documentElement.cloneNode(true);
+                let rawHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+                rawHtml = rawHtml.replace(
+                    /(<div id="(?:sheets-link-modal|whatsapp-modal|student-share-modal|exercise-modal|media-lightbox-modal|live-camera-modal)" class=")([^"]*?)(")/g,
+                    function (_, p1, p2, p3) {
+                        const cleanClasses = p2.replace(/\bflex\b/g, '').trim();
+                        const hasHidden = /(?:^|\s)hidden(?:\s|$)/.test(cleanClasses);
+                        return p1 + (hasHidden ? cleanClasses : ('hidden ' + cleanClasses)).trim() + p3;
+                    }
+                );
+
+                const escapedUrl = savedUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                if (/const EMBEDDED_SHEETS_WEBHOOK_URL = '[^']*';/.test(rawHtml)) {
+                    rawHtml = rawHtml.replace(
+                        /const EMBEDDED_SHEETS_WEBHOOK_URL = '[^']*';/,
+                        "const EMBEDDED_SHEETS_WEBHOOK_URL = '" + escapedUrl + "';"
+                    );
+                } else {
+                    rawHtml = rawHtml.replace(
+                        /(\(function\s*\(\)\s*\{[\s\S]*?const DEFAULT_NOTES = [\s\S]*?\];)/,
+                        "$1\n\n            const EMBEDDED_SHEETS_WEBHOOK_URL = '" + escapedUrl + "';"
+                    );
+                }
+
+                copyTextFallback(rawHtml);
+                showToast('🌐 HTML limpo copiado! Cole no "Incorporar código" do Google Sites.');
+            };
+
+            function hydrateState() {
+                try {
+                    const hash = window.location.hash || '';
+                    if (hash.indexOf('#aluno=') === 0) {
+                        const encoded = hash.slice(7);
+                        const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                        if (decoded && Array.isArray(decoded.e)) {
+                            appState.studentName = decoded.s || 'Aluno';
+                            appState.workoutTitle = decoded.t || 'Ficha de Treino';
+                            appState.exercises = decoded.e.map(function (item, i) {
+                                const sets = Math.max(1, parseInt(item.s, 10) || 3);
+                                return {
+                                    id: 'shared_' + i,
+                                    name: item.n || 'Exercício',
+                                    sets: sets,
+                                    reps: item.r || '10',
+                                    weight: parseFloat(item.w) || 0,
+                                    rest: item.d || '60s',
+                                    notes: item.o || '',
+                                    completedSets: new Array(sets).fill(false),
+                                    mediaUrl: '',
+                                    mediaType: 'image'
+                                };
+                            });
+                            appState.studentOnlyMode = true;
+                            appState.activeTab = 'workout';
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    // Mantém estado padrão em caso de erro de leitura
+                }
+
+                const backup = readLocalBackup();
+                if (backup) {
+                    if (Array.isArray(backup.students)) {
+                        appState.students = backup.students.filter(function (stu) {
+                            return stu && !isExampleMarianaStudent(stu);
+                        });
+                    }
+                    if (typeof backup.appIconUrl === 'string') appState.appIconUrl = backup.appIconUrl;
+                    if (typeof backup.sheetsWebhookUrl === 'string' && backup.sheetsWebhookUrl.trim()) {
+                        appState.sheetsWebhookUrl = backup.sheetsWebhookUrl.trim();
+                    }
+                    if (Array.isArray(backup.recentStudents)) {
+                        appState.recentStudents = backup.recentStudents.filter(function (n) {
+                            return n && !isExampleMarianaStudent(n);
+                        });
+                    }
+                    if (backup.selectedStudentId && appState.students.some(function (s) { return s.id === backup.selectedStudentId; })) {
+                        appState.selectedStudentId = backup.selectedStudentId;
+                        const activeStu = appState.students.find(function (s) { return s.id === appState.selectedStudentId; });
+                        appState.studentName = activeStu ? (activeStu.name || '') : (backup.studentName || '');
+                        appState.rawNotes = activeStu ? (activeStu.rawNotes || '') : (backup.rawNotes || '');
+                        appState.workoutTitle = activeStu ? (activeStu.workoutTitle || 'Treino A') : (backup.workoutTitle || 'Treino A');
+                        appState.workoutMediaUrl = activeStu ? (activeStu.workoutMediaUrl || '') : (backup.workoutMediaUrl || '');
+                        appState.workoutMediaType = activeStu ? (activeStu.workoutMediaType || 'image') : (backup.workoutMediaType || 'image');
+                        appState.exercises = activeStu && Array.isArray(activeStu.exercises) ? activeStu.exercises : (Array.isArray(backup.exercises) ? backup.exercises : []);
+                    } else if (appState.students.length > 0) {
+                        const firstStu = appState.students[0];
+                        appState.selectedStudentId = firstStu.id;
+                        appState.studentName = firstStu.name || '';
+                        appState.rawNotes = firstStu.rawNotes || '';
+                        appState.workoutTitle = firstStu.workoutTitle || 'Treino A';
+                        appState.workoutMediaUrl = firstStu.workoutMediaUrl || '';
+                        appState.workoutMediaType = firstStu.workoutMediaType || 'image';
+                        appState.exercises = Array.isArray(firstStu.exercises) ? firstStu.exercises : [];
+                    } else {
+                        appState.selectedStudentId = null;
+                        appState.studentName = !isExampleMarianaStudent(backup.studentName) ? (backup.studentName || '') : '';
+                        appState.rawNotes = (typeof backup.rawNotes === 'string' && backup.rawNotes.toLowerCase().indexOf('mariana costa') === -1) ? backup.rawNotes : '';
+                        appState.workoutTitle = backup.workoutTitle || 'Treino A';
+                        appState.workoutMediaUrl = backup.workoutMediaUrl || '';
+                        appState.workoutMediaType = backup.workoutMediaType || 'image';
+                        appState.exercises = Array.isArray(backup.exercises) ? backup.exercises : [];
+                    }
+                    if (typeof backup.activeTab === 'string') {
+                        appState.activeTab = backup.activeTab;
+                    }
+                    appState.studentOnlyMode = Boolean(backup.studentOnlyMode);
+                }
+                writeLocalBackup(buildSnapshotPayload());
+            }
+
+            function renderAll() {
+                renderAppBrandIcon();
+                updateSheetsWebhookStatusUI();
+                renderStudentsList();
+                const notesTa = document.getElementById('raw-notes-input');
+                if (notesTa && notesTa.value !== appState.rawNotes) {
+                    notesTa.value = appState.rawNotes || '';
+                }
+                updateLiveNotesCounter();
+                renderStudentHeader();
+                renderProgressBar();
+                renderWorkoutMediaPreview();
+                renderExercisesList();
+                applyStudentModeVisibility();
+            }
+
+            function bindInputs() {
+                const notesTa = document.getElementById('raw-notes-input');
+                if (notesTa) {
+                    notesTa.addEventListener('input', function () {
+                        appState.rawNotes = notesTa.value;
+                        updateLiveNotesCounter();
+                        persistState();
+                    });
+                }
+
+                const stuInput = document.getElementById('student-name-input');
+                if (stuInput) {
+                    stuInput.addEventListener('input', function () {
+                        appState.studentName = stuInput.value;
+                        const btnClear = document.getElementById('btn-clear-student');
+                        if (btnClear) btnClear.classList.toggle('hidden', !stuInput.value.trim());
+                        renderStudentsList();
+                        persistState();
+                    });
+                }
+
+                const titleInput = document.getElementById('workout-title-input');
+                if (titleInput) {
+                    titleInput.addEventListener('input', function () {
+                        appState.workoutTitle = titleInput.value;
+                        persistState();
+                    });
+                }
+            }
+
+            function initApp() {
+                // Garante que nenhum modal fique sobreposto bloqueando cliques na inicialização
+                ['sheets-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
+                    const modalEl = document.getElementById(id);
+                    if (modalEl) modalEl.classList.add('hidden');
+                });
+                hydrateState();
+                bindInputs();
+                renderAll();
+                window.switchTab(appState.studentOnlyMode ? 'workout' : (appState.activeTab || 'students'));
+                initCloudDatabase();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
