@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -45,7 +46,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <h1 class="text-sm font-extrabold tracking-tight text-white truncate">FitNote Pro</h1>
-                            <span id="cloud-sync-badge" title="Sincronização em nuvem" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0">● Nuvem</span>
+                            <span id="cloud-sync-badge" title="Sincronização automática" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0">● Local</span>
                         </div>
                         <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Anotações &amp; Ficha de Treino</p>
                     </div>
@@ -135,19 +136,24 @@
                 </div>
             </div>
 
-            <!-- Planilha Excel & Vínculo Google Sites / Google Planilhas -->
+            <!-- Banco de Dados: Google Planilhas + Google Drive (Fotos) + Excel -->
             <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-emerald-500/30 space-y-3 shadow-lg">
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">
                             <span>📊</span>
-                            <span>Planilha Excel &amp; Google Sites</span>
+                            <span>Google Planilhas &amp; Google Drive</span>
                         </h3>
-                        <p class="text-[11px] text-slate-400">Exporte a planilha completa ou vincule ao Google Planilhas</p>
+                        <p class="text-[11px] text-slate-400">Sincronize dados pela planilha e salve fotos no Drive</p>
                     </div>
-                    <button type="button" onclick="window.openSheetsLinkModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 shrink-0 transition">
-                        🔗 Vincular Google
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="window.openSheetsLinkModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 transition">
+                            📊 Planilhas
+                        </button>
+                        <button type="button" onclick="window.openDriveLinkModal()" class="px-2.5 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-[11px] font-bold text-blue-200 transition">
+                            ☁️ Drive
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
@@ -162,14 +168,26 @@
                     </label>
                 </div>
 
+                <!-- Controles Rápidos Google Planilhas -->
                 <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-                    <button type="button" onclick="window.copySpreadsheetTableForGoogleSheets()" class="text-[11px] font-bold text-blue-300 hover:text-blue-200 transition">
-                        📋 Copiar dados p/ Google Planilhas
+                    <button type="button" onclick="window.pushDataToGoogleSheetsWebhook(true)" class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 transition">
+                        ⬆️ Enviar p/ Planilha
                     </button>
-                    <button type="button" id="btn-pull-google-sheets" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="hidden text-[11px] font-bold text-emerald-300 hover:text-emerald-200 transition">
-                        🔄 Puxar da Planilha
+                    <button type="button" id="btn-pull-google-sheets" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="hidden text-[11px] font-bold text-sky-300 hover:text-sky-200 transition">
+                        🔄 Puxar Planilha
                     </button>
-                    <span id="sheets-webhook-status" class="text-[10px] font-semibold text-slate-500">Sem webhook ativo</span>
+                    <span id="sheets-webhook-status" class="text-[10px] font-semibold text-slate-500">Planilha não vinculada</span>
+                </div>
+
+                <!-- Controles Rápidos Google Drive (Fotos & Backup JSON) -->
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                    <button type="button" onclick="window.pushFullDatabaseToDrive(true)" class="text-[11px] font-bold text-blue-300 hover:text-blue-200 transition">
+                        ⬆️ Enviar p/ Drive
+                    </button>
+                    <button type="button" id="btn-pull-google-drive" onclick="window.pullDatabaseFromGoogleDrive(true)" class="hidden text-[11px] font-bold text-indigo-300 hover:text-indigo-200 transition">
+                        🔄 Puxar Drive
+                    </button>
+                    <span id="drive-webhook-status" class="text-[10px] font-semibold text-slate-500">Drive não vinculado</span>
                 </div>
             </div>
 
@@ -264,7 +282,7 @@
                 <!-- Check-in Foto/Vídeo -->
                 <div class="pt-3 border-t border-slate-800/80">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-semibold text-slate-300">Check-in (Foto ou Vídeo até 10s)</span>
+                        <span class="text-xs font-semibold text-slate-300">Check-in (Salva no Google Drive)</span>
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition">
                                 📁 Galeria
@@ -479,51 +497,87 @@
         </div>
     </div>
 
-    <!-- MODAL: Vincular Planilha Excel / Google Planilhas ao Google Sites -->
+    <!-- MODAL: Vincular Google Planilhas (Sincronização Bidirecional de Dados) -->
     <div id="sheets-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
         <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white">📊 Vincular ao Google Sites</h3>
+                <h3 class="text-base font-extrabold text-white">📊 Sincronização Google Planilhas</h3>
                 <button type="button" onclick="window.closeSheetsLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
             </div>
 
             <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 leading-relaxed">
-                <p class="font-bold text-emerald-300">Como exibir a planilha no seu Google Sites:</p>
+                <p class="font-bold text-emerald-300">Como sincronizar seus alunos e fichas no Google Planilhas:</p>
                 <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
-                    <li>Baixe a planilha <strong>Excel (.xls)</strong> ou copie os dados abaixo e cole no <strong>Google Planilhas (Google Sheets)</strong>.</li>
-                    <li>No Google Planilhas, clique em <strong>Arquivo &gt; Compartilhar &gt; Publicar na web</strong> (ou deixe visível para quem tem o link).</li>
-                    <li>No seu <strong>Google Sites</strong>, vá no menu direito em <strong>Inserir &gt; Planilhas</strong> e selecione essa planilha!</li>
+                    <li>Abra sua planilha no Google Planilhas (<strong>sheets.new</strong>) e vá em <strong>Extensões &gt; Apps Script</strong>.</li>
+                    <li>Toque em <strong>📜 Copiar Script Planilha</strong> abaixo e cole no editor do Apps Script.</li>
+                    <li>Clique em <strong>Implantar &gt; Nova implantação &gt; App da Web</strong> (<em>Quem pode acessar: Qualquer pessoa</em>).</li>
+                    <li>Cole a URL <strong>/exec</strong> gerada abaixo para salvar e carregar dados automaticamente na planilha!</li>
                 </ol>
             </div>
 
             <div class="space-y-1.5">
-                <label for="sheets-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL de Sincronização Automática (Google Apps Script - Opcional)</label>
+                <label for="sheets-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL do Web App (Google Planilhas)</label>
                 <input id="sheets-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-xs text-white">
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.saveSheetsWebhookUrl()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
-                        💾 Salvar Link &amp; Sincronizar
+                    <button type="button" onclick="window.saveSheetsWebhookUrl()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+                        💾 Salvar &amp; Sincronizar Planilha
                     </button>
-                    <button type="button" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-bold text-blue-200">
-                        🔄 Carregar
-                    </button>
-                    <button type="button" onclick="window.copyAppsScriptCode()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
-                        📜 Script
+                    <button type="button" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-bold text-sky-200">
+                        🔄 Puxar
                     </button>
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
-                <button type="button" onclick="window.exportToExcelWorkbook()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white">
-                    📥 Baixar Excel (.xls)
+                <button type="button" onclick="window.copySheetsAppsScriptCode()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">
+                    📜 Copiar Script Planilha
                 </button>
-                <button type="button" onclick="window.copySpreadsheetTableForGoogleSheets()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
-                    📋 Copiar p/ Planilhas
+                <button type="button" onclick="window.copyTableForGoogleSheets()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
+                    📋 Copiar Tabela
                 </button>
             </div>
+        </div>
+    </div>
 
-            <button type="button" onclick="window.copyConfiguredHtmlForGoogleSites()" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-md transition">
-                🌐 Copiar HTML Prontinho p/ Google Sites (com Link Fixo)
-            </button>
+    <!-- MODAL: Vincular Google Drive como Banco de Dados & Fotos Automático -->
+    <div id="drive-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">☁️ Google Drive — Fotos &amp; Banco Automático</h3>
+                <button type="button" onclick="window.closeDriveLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 leading-relaxed">
+                <p class="font-bold text-blue-300">Como ativar o salvamento automático de fotos no seu Google Drive:</p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                    <li>Toque em <strong>📜 Copiar Script Drive</strong> abaixo.</li>
+                    <li>Acesse <strong>script.google.com</strong>, crie um <strong>Novo projeto</strong>, cole o código e salve.</li>
+                    <li>Clique em <strong>Implantar &gt; Nova implantação &gt; App da Web</strong> (<em>Quem pode acessar: Qualquer pessoa</em>).</li>
+                    <li>Cole a URL <strong>/exec</strong> gerada abaixo: todas as fotos tiradas e os cadastros serão salvos na pasta <strong>FitNote_Pro_Banco_Dados</strong> do seu Drive!</li>
+                </ol>
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="drive-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL do Web App (Google Drive)</label>
+                <input id="drive-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-xs text-white">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.saveDriveWebhookUrl()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white">
+                        💾 Salvar &amp; Sincronizar Drive
+                    </button>
+                    <button type="button" onclick="window.pullDatabaseFromGoogleDrive(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-bold text-emerald-200">
+                        🔄 Carregar
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
+                <button type="button" onclick="window.copyDriveAppsScriptCode()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">
+                    📜 Copiar Script Drive
+                </button>
+                <button type="button" onclick="window.exportToExcelWorkbook()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
+                    📥 Baixar Excel (.xls)
+                </button>
+            </div>
         </div>
     </div>
 
@@ -534,11 +588,9 @@
         (function () {
             'use strict';
 
-            const DEFAULT_NOTES = '';
             const STORAGE_KEY = 'fitnote_pro_state_v2';
-
-            // Cole aqui a URL /exec do seu Google Apps Script se quiser deixar fixa para o Google Sites
             const EMBEDDED_SHEETS_WEBHOOK_URL = '';
+            const EMBEDDED_DRIVE_WEBHOOK_URL = '';
 
             const appState = {
                 activeTab: 'students',
@@ -551,6 +603,7 @@
                 rawNotes: '',
                 appIconUrl: '',
                 sheetsWebhookUrl: EMBEDDED_SHEETS_WEBHOOK_URL,
+                driveWebhookUrl: EMBEDDED_DRIVE_WEBHOOK_URL,
                 workoutMediaUrl: '',
                 workoutMediaType: 'image',
                 exercises: []
@@ -563,46 +616,8 @@
             let liveCam = { stream: null, facingMode: 'environment', targetType: 'workout', targetId: null, recorder: null, chunks: [], recTimerId: null, recSeconds: 10 };
             let toastTimeoutId = null;
 
-            // Estado local de persistência e sincronização com Google Planilhas
             let cloudSaveTimeoutId = null;
             let isApplyingRemoteSnapshot = false;
-
-            function readLocalBackup() {
-                let parsedWin = null;
-                let parsedLs = null;
-                try {
-                    if (window.name && window.name.indexOf('FITNOTE_STATE::') === 0) {
-                        const rawWin = window.name.slice('FITNOTE_STATE::'.length);
-                        const candidateWin = JSON.parse(rawWin);
-                        if (candidateWin && typeof candidateWin === 'object') {
-                            parsedWin = candidateWin;
-                        }
-                    }
-                } catch (e) {
-                    // Ignora erro de leitura de window.name
-                }
-                try {
-                    const rawLs = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
-                    if (rawLs) {
-                        const candidateLs = JSON.parse(rawLs);
-                        if (candidateLs && typeof candidateLs === 'object') {
-                            parsedLs = candidateLs;
-                        }
-                    }
-                } catch (e) {
-                    // Ignora erro de leitura de localStorage
-                }
-                // Remove chaves antigas da v1 que continham aluna exemplo
-                try {
-                    if (window.localStorage) {
-                        window.localStorage.removeItem('fitnote_pro_state_v1');
-                    }
-                } catch (e) {}
-
-                const chosen = parsedWin || parsedLs;
-                if (!chosen) return null;
-                return sanitizeSnapshotWithoutExampleStudent(chosen);
-            }
 
             function isExampleMarianaStudent(stuOrName) {
                 if (!stuOrName) return false;
@@ -646,6 +661,38 @@
                 });
             }
 
+            function readLocalBackup() {
+                let parsedWin = null;
+                let parsedLs = null;
+                try {
+                    if (window.name && window.name.indexOf('FITNOTE_STATE::') === 0) {
+                        const rawWin = window.name.slice('FITNOTE_STATE::'.length);
+                        const candidateWin = JSON.parse(rawWin);
+                        if (candidateWin && typeof candidateWin === 'object') {
+                            parsedWin = candidateWin;
+                        }
+                    }
+                } catch (e) {}
+                try {
+                    const rawLs = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+                    if (rawLs) {
+                        const candidateLs = JSON.parse(rawLs);
+                        if (candidateLs && typeof candidateLs === 'object') {
+                            parsedLs = candidateLs;
+                        }
+                    }
+                } catch (e) {}
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.removeItem('fitnote_pro_state_v1');
+                    }
+                } catch (e) {}
+
+                const chosen = parsedWin || parsedLs;
+                if (!chosen) return null;
+                return sanitizeSnapshotWithoutExampleStudent(chosen);
+            }
+
             function writeLocalBackup(snapshot) {
                 try {
                     const cleanSnapshot = sanitizeSnapshotWithoutExampleStudent(snapshot);
@@ -658,9 +705,7 @@
                             window.localStorage.setItem(STORAGE_KEY, serialized);
                         }
                     } catch (e) {}
-                } catch (e) {
-                    // Ignora erro de serialização
-                }
+                } catch (e) {}
             }
 
             function buildSnapshotPayload() {
@@ -675,6 +720,7 @@
                     rawNotes: appState.rawNotes || '',
                     appIconUrl: appState.appIconUrl || '',
                     sheetsWebhookUrl: appState.sheetsWebhookUrl || EMBEDDED_SHEETS_WEBHOOK_URL || '',
+                    driveWebhookUrl: appState.driveWebhookUrl || EMBEDDED_DRIVE_WEBHOOK_URL || '',
                     workoutMediaUrl: appState.workoutMediaUrl || '',
                     workoutMediaType: appState.workoutMediaType || 'image',
                     exercises: Array.isArray(appState.exercises) ? appState.exercises : []
@@ -695,23 +741,25 @@
             }
 
             async function initCloudDatabase() {
+                updateSheetsWebhookStatusUI();
+                updateDriveWebhookStatusUI();
+
                 if (appState.sheetsWebhookUrl) {
-                    updateSheetsWebhookStatusUI();
                     await pullDataFromGoogleSheetsWebhook(false);
-                    updateCloudBadge('synced', '✓ Planilha');
-                } else {
-                    updateCloudBadge('synced', '✓ Ativo');
                 }
-            }
+                if (appState.driveWebhookUrl) {
+                    await pullDatabaseFromGoogleDrive(false);
+                }
 
-            function saveStudentRecordToCloud(stu) {
-                if (!stu || !stu.id) return;
-                updateCloudBadge(appState.sheetsWebhookUrl ? 'synced' : 'synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Salvo');
-            }
-
-            function deleteStudentFromCloud(studentId) {
-                if (!studentId) return;
-                updateCloudBadge(appState.sheetsWebhookUrl ? 'synced' : 'synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Salvo');
+                if (appState.sheetsWebhookUrl && appState.driveWebhookUrl) {
+                    updateCloudBadge('synced', '✓ Planilha + Drive');
+                } else if (appState.sheetsWebhookUrl) {
+                    updateCloudBadge('synced', '✓ Planilha');
+                } else if (appState.driveWebhookUrl) {
+                    updateCloudBadge('synced', '✓ Drive');
+                } else {
+                    updateCloudBadge('synced', '✓ Local');
+                }
             }
 
             function showToast(msg) {
@@ -990,7 +1038,7 @@
 
             function addRecentStudent(name) {
                 const clean = String(name || '').trim();
-                if (!clean) return;
+                if (!clean || isExampleMarianaStudent(clean)) return;
                 appState.recentStudents = [clean].concat(
                     appState.recentStudents.filter(function (n) { return n.toLowerCase() !== clean.toLowerCase(); })
                 ).slice(0, 6);
@@ -1215,9 +1263,7 @@
                         osc.start(ctx.currentTime + offset);
                         osc.stop(ctx.currentTime + offset + 0.18);
                     });
-                } catch (e) {
-                    // Ignora bloqueio de áudio
-                }
+                } catch (e) {}
             }
 
             function updateTimerUI() {
@@ -1276,7 +1322,7 @@
                 updateTimerUI();
             };
 
-            // Ícone do App & Check-in & Mídias
+            // Ícone do App & Upload Automático de Fotos/Vídeos para o Google Drive
             function renderAppBrandIcon() {
                 const box = document.getElementById('app-brand-icon-box');
                 if (!box) return;
@@ -1285,13 +1331,47 @@
                 }
             }
 
+            async function uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, prefixLabel) {
+                if (!appState.driveWebhookUrl || !dataUrl || dataUrl.indexOf('data:') !== 0) {
+                    return dataUrl;
+                }
+                try {
+                    updateCloudBadge('saving', '● Enviando Foto');
+                    const studentLabel = (appState.studentName || 'Geral').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const ext = mediaType === 'video' ? 'webm' : 'jpg';
+                    const fileName = 'FitNote_' + studentLabel + '_' + prefixLabel + '_' + Date.now() + '.' + ext;
+
+                    const res = await fetch(appState.driveWebhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'uploadMedia',
+                            fileName: fileName,
+                            studentName: appState.studentName || '',
+                            mediaType: mediaType,
+                            dataUrl: dataUrl
+                        })
+                    });
+                    const text = await res.text();
+                    const parsed = JSON.parse(text);
+                    if (parsed && parsed.status === 'ok' && parsed.fileUrl) {
+                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
+                        showToast('☁️ Foto salva automaticamente no Google Drive!');
+                        return parsed.fileUrl;
+                    }
+                } catch (err) {
+                    updateCloudBadge('offline', '● Drive Local');
+                }
+                return dataUrl;
+            }
+
             window.handleAppIconUpload = function (event) {
                 const file = event.target && event.target.files && event.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     const img = new Image();
-                    img.onload = function () {
+                    img.onload = async function () {
                         const canvas = document.createElement('canvas');
                         canvas.width = 256;
                         canvas.height = 256;
@@ -1300,10 +1380,18 @@
                         const sx = (img.width - minSide) / 2;
                         const sy = (img.height - minSide) / 2;
                         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 256, 256);
-                        appState.appIconUrl = canvas.toDataURL('image/jpeg', 0.86);
+                        const localDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+                        appState.appIconUrl = localDataUrl;
                         renderAppBrandIcon();
                         persistState();
-                        showToast('✅ Foto do ícone salva!');
+                        const driveUrl = await uploadMediaDataUrlToGoogleDrive(localDataUrl, 'image', 'Icone_App');
+                        if (driveUrl && driveUrl !== localDataUrl) {
+                            appState.appIconUrl = driveUrl;
+                            renderAppBrandIcon();
+                            persistState();
+                        } else {
+                            showToast('✅ Foto do ícone salva!');
+                        }
                     };
                     img.src = e.target.result;
                 };
@@ -1352,48 +1440,82 @@
 
             window.handleWorkoutFileUpload = function (event) {
                 const file = event.target && event.target.files && event.target.files[0];
-                readMediaFile(file, function (url, type) {
+                readMediaFile(file, async function (url, type) {
                     appState.workoutMediaUrl = url;
                     appState.workoutMediaType = type;
                     renderWorkoutMediaPreview();
                     persistState();
-                    showToast('📎 Mídia anexada ao check-in');
+                    const finalUrl = await uploadMediaDataUrlToGoogleDrive(url, type, 'Checkin');
+                    if (finalUrl && finalUrl !== url) {
+                        appState.workoutMediaUrl = finalUrl;
+                        renderWorkoutMediaPreview();
+                        persistState();
+                    } else {
+                        showToast('📎 Mídia anexada ao check-in');
+                    }
                 });
             };
 
             window.handleExerciseFileUpload = function (event, exId) {
                 const file = event.target && event.target.files && event.target.files[0];
-                readMediaFile(file, function (url, type) {
+                readMediaFile(file, async function (url, type) {
                     const ex = appState.exercises.find(function (item) { return item.id === exId; });
                     if (!ex) return;
                     ex.mediaUrl = url;
                     ex.mediaType = type;
                     renderExercisesList();
                     persistState();
-                    showToast('📎 Mídia anexada ao exercício');
+                    const cleanExName = (ex.name || 'Exercicio').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const finalUrl = await uploadMediaDataUrlToGoogleDrive(url, type, cleanExName);
+                    if (finalUrl && finalUrl !== url) {
+                        ex.mediaUrl = finalUrl;
+                        renderExercisesList();
+                        persistState();
+                    } else {
+                        showToast('📎 Mídia anexada ao exercício');
+                    }
                 });
             };
 
-            // Câmera Ao Vivo (Foto & Vídeo 10s)
-            function applyCapturedMedia(dataUrl, mediaType) {
+            // Câmera Ao Vivo (Foto & Vídeo 10s) com Upload Automático para o Google Drive
+            async function applyCapturedMedia(dataUrl, mediaType) {
                 if (liveCam.targetType === 'workout') {
                     appState.workoutMediaUrl = dataUrl;
                     appState.workoutMediaType = mediaType;
                     renderWorkoutMediaPreview();
+                    persistState();
+                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_Checkin');
+                    if (driveUrl && driveUrl !== dataUrl) {
+                        appState.workoutMediaUrl = driveUrl;
+                        renderWorkoutMediaPreview();
+                        persistState();
+                    }
                 } else if (liveCam.targetType === 'exercise' && liveCam.targetId) {
                     const ex = appState.exercises.find(function (item) { return item.id === liveCam.targetId; });
                     if (ex) {
                         ex.mediaUrl = dataUrl;
                         ex.mediaType = mediaType;
                         renderExercisesList();
+                        persistState();
+                        const cleanExName = (ex.name || 'Exercicio').replace(/[^a-zA-Z0-9_-]/g, '_');
+                        const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_' + cleanExName);
+                        if (driveUrl && driveUrl !== dataUrl) {
+                            ex.mediaUrl = driveUrl;
+                            renderExercisesList();
+                            persistState();
+                        }
                     }
                 } else if (liveCam.targetType === 'modal') {
                     modalDraft.mediaUrl = dataUrl;
                     modalDraft.mediaType = mediaType;
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = mediaType === 'video' ? '🎬 Vídeo 10s pronto' : '📷 Foto pronta';
+                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_Exercicio');
+                    if (driveUrl && driveUrl !== dataUrl) {
+                        modalDraft.mediaUrl = driveUrl;
+                        if (st) st.textContent = '☁️ Salvo no Google Drive';
+                    }
                 }
-                persistState();
             }
 
             window.openLiveCamera = async function (targetType, targetId, initialMode) {
@@ -1455,9 +1577,9 @@
                 canvas.height = videoEl.videoHeight;
                 canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
-                applyCapturedMedia(dataUrl, 'image');
                 window.closeLiveCamera();
                 showToast('📷 Foto capturada!');
+                applyCapturedMedia(dataUrl, 'image');
             };
 
             window.toggleLiveVideoRecording = function () {
@@ -1490,9 +1612,9 @@
                     const blob = new Blob(liveCam.chunks, { type: recorder.mimeType || 'video/webm' });
                     const reader = new FileReader();
                     reader.onload = function (ev) {
-                        applyCapturedMedia(ev.target.result, 'video');
                         window.closeLiveCamera();
                         showToast('🎬 Vídeo de até 10s salvo!');
+                        applyCapturedMedia(ev.target.result, 'video');
                     };
                     reader.readAsDataURL(blob);
                 };
@@ -1550,11 +1672,16 @@
 
             window.handleModalPhotoInput = function (event) {
                 const file = event.target && event.target.files && event.target.files[0];
-                readMediaFile(file, function (url, type) {
+                readMediaFile(file, async function (url, type) {
                     modalDraft.mediaUrl = url;
                     modalDraft.mediaType = type;
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = type === 'video' ? '🎬 Vídeo anexado' : '📷 Foto anexada';
+                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(url, type, 'Modal_Exercicio');
+                    if (driveUrl && driveUrl !== url) {
+                        modalDraft.mediaUrl = driveUrl;
+                        if (st) st.textContent = '☁️ Salvo no Google Drive';
+                    }
                 });
             };
 
@@ -1872,7 +1999,6 @@
 
             window.deleteRegisteredStudent = function (studentId) {
                 appState.students = (appState.students || []).filter(function (s) { return s.id !== studentId; });
-                deleteStudentFromCloud(studentId);
                 if (appState.selectedStudentId === studentId) {
                     const next = appState.students[0] || null;
                     appState.selectedStudentId = next ? next.id : null;
@@ -1885,7 +2011,7 @@
                 }
                 persistState();
                 renderAll();
-                showToast('🗑️ Aluno removido do banco de dados');
+                showToast('🗑️ Aluno removido');
             };
 
             function loadStudentIntoWorkspace(studentId) {
@@ -1972,36 +2098,33 @@
                 const snapshot = buildSnapshotPayload();
                 writeLocalBackup(snapshot);
 
-                const currentStudent = (appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; });
-                if (currentStudent) {
-                    saveStudentRecordToCloud(currentStudent);
-                }
-                if (appState.sheetsWebhookUrl) {
+                if (appState.sheetsWebhookUrl || appState.driveWebhookUrl) {
                     clearTimeout(cloudSaveTimeoutId);
                     cloudSaveTimeoutId = setTimeout(function () {
-                        pushDataToGoogleSheetsWebhook(false);
+                        if (appState.sheetsWebhookUrl) {
+                            window.pushDataToGoogleSheetsWebhook(false);
+                        }
+                        if (appState.driveWebhookUrl) {
+                            window.pushFullDatabaseToDrive(false);
+                        }
                     }, 900);
                 }
             }
 
-            // Planilha Excel (.xls) & Integração Google Planilhas / Google Sites
+            // Planilha Excel (.xls) & Google Planilhas
             function sanitizeRepsValue(val) {
                 if (val == null) return '10-12';
                 if (val instanceof Date && !isNaN(val.getTime())) {
-                    var day = val.getDate();
-                    var month = val.getMonth() + 1;
-                    return day + '-' + month;
+                    return val.getDate() + '-' + (val.getMonth() + 1);
                 }
                 var str = String(val).trim();
                 if (!str) return '10-12';
-                // Detecta string de data gerada por Date.toString() (ex: "Thu Dec 10 2026 ...")
                 if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d{4}/i.test(str)) {
                     var parsedDate = new Date(str);
                     if (!isNaN(parsedDate.getTime())) {
                         return parsedDate.getDate() + '-' + (parsedDate.getMonth() + 1);
                     }
                 }
-                // Detecta datas em formato DD/MM/YYYY ou YYYY-MM-DD interpretadas indevidamente pelo Sheets/Excel
                 var isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
                 if (isoMatch) {
                     return parseInt(isoMatch[3], 10) + '-' + parseInt(isoMatch[2], 10);
@@ -2015,7 +2138,6 @@
 
             function formatRepsForSpreadsheet(repsVal) {
                 var clean = sanitizeRepsValue(repsVal);
-                // Prefixo com apóstrofo ajuda Excel e Google Planilhas a manter "10-12" como texto sem converter em data
                 if (/^\d+\s*[-–]\s*\d+$/.test(clean)) {
                     return "'" + clean.replace(/\s+/g, '');
                 }
@@ -2061,9 +2183,9 @@
                                 tituloTreino: stu.workoutTitle || 'Treino A',
                                 ordemExercicio: idx + 1,
                                 exercicio: ex.name || '',
-                            series: totalS,
-                            repeticoes: sanitizeRepsValue(ex.reps),
-                            cargaKg: parseFloat(ex.weight) || 0,
+                                series: totalS,
+                                repeticoes: sanitizeRepsValue(ex.reps),
+                                cargaKg: parseFloat(ex.weight) || 0,
                                 intervalo: ex.rest || '60s',
                                 notasExercicio: ex.notes || '',
                                 seriesConcluidas: doneS + '/' + totalS,
@@ -2084,9 +2206,6 @@
                 const htmlWorkbook = [
                     '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">',
                     '<head><meta charset="UTF-8">',
-                    '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets>',
-                    '<x:ExcelWorksheet><x:Name>Fichas_e_Alunos</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>',
-                    '</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->',
                     '<style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt;}th{background:#1e3a8a;color:#ffffff;font-weight:bold;border:1px solid #94a3b8;padding:6px 10px;}td{border:1px solid #cbd5e1;padding:5px 8px;vertical-align:top;}</style>',
                     '</head><body>',
                     '<table><thead><tr>',
@@ -2134,27 +2253,25 @@
                 showToast('📥 Planilha Excel baixada (' + students.length + ' alunos)!');
             };
 
-            window.copySpreadsheetTableForGoogleSheets = function () {
+            window.copyTableForGoogleSheets = function () {
                 const rows = buildSpreadsheetRows();
-                const headers = [
+                const header = [
                     'ID_Aluno', 'Aluno', 'Objetivo', 'WhatsApp', 'Observacoes_Aluno',
                     'Titulo_Treino', 'Ordem', 'Exercicio', 'Series', 'Repeticoes',
                     'Carga_kg', 'Intervalo', 'Observacoes_Exercicio', 'Progresso', 'Anotacoes_Bloco', 'Atualizado_Em'
-                ];
-                const tsvLines = [headers.join('\t')];
-                rows.forEach(function (r) {
-                    const cols = [
+                ].join('\t');
+
+                const bodyLines = rows.map(function (r) {
+                    return [
                         r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
                         r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, formatRepsForSpreadsheet(r.repeticoes),
                         String(r.cargaKg).replace('.', ','), r.intervalo, r.notasExercicio, r.seriesConcluidas,
                         String(r.anotacoesBrutas || '').replace(/\r?\n/g, ' | '), r.atualizadoEm
-                    ].map(function (v) {
-                        return String(v == null ? '' : v).replace(/\t/g, ' ');
-                    });
-                    tsvLines.push(cols.join('\t'));
+                    ].join('\t');
                 });
-                copyTextFallback(tsvLines.join('\n'));
-                showToast('📋 Tabela copiada! Cole (Ctrl+V) na célula A1 do Google Planilhas');
+
+                copyTextFallback([header].concat(bodyLines).join('\n'));
+                showToast('📋 Tabela copiada! Cole (Ctrl+V) no Google Planilhas');
             };
 
             window.importFromSpreadsheetFile = function (event) {
@@ -2257,6 +2374,7 @@
                 }
             }
 
+            // Integração Google Planilhas (Leitura + Gravação Bidirecional)
             function updateSheetsWebhookStatusUI() {
                 const statusEl = document.getElementById('sheets-webhook-status');
                 const inputEl = document.getElementById('sheets-webhook-url-input');
@@ -2269,10 +2387,10 @@
                 }
                 if (statusEl) {
                     if (appState.sheetsWebhookUrl) {
-                        statusEl.textContent = '● Planilha Google ativa';
+                        statusEl.textContent = '● Google Planilhas conectado';
                         statusEl.className = 'text-[10px] font-bold text-emerald-400';
                     } else {
-                        statusEl.textContent = 'Sem webhook ativo';
+                        statusEl.textContent = 'Planilha não vinculada';
                         statusEl.className = 'text-[10px] font-semibold text-slate-500';
                     }
                 }
@@ -2293,142 +2411,43 @@
                 const inputEl = document.getElementById('sheets-webhook-url-input');
                 appState.sheetsWebhookUrl = String(inputEl && inputEl.value || '').trim();
                 updateSheetsWebhookStatusUI();
-                if (db && currentUser) {
-                    const profileDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'app_settings', 'profile');
-                    setDoc(profileDoc, { sheetsWebhookUrl: appState.sheetsWebhookUrl, updatedAt: Date.now() }, { merge: true }).catch(function () {});
-                }
+                writeLocalBackup(buildSnapshotPayload());
                 if (appState.sheetsWebhookUrl) {
-                    pushDataToGoogleSheetsWebhook(true);
+                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
+                    window.pushDataToGoogleSheetsWebhook(true);
                 } else {
-                    showToast('🔗 Link removido');
+                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Drive' : '✓ Local');
+                    showToast('📊 Vínculo da planilha removido');
                 }
             };
 
-            function pushDataToGoogleSheetsWebhook(notifyUser) {
-                if (!appState.sheetsWebhookUrl) return;
-                const rows = buildSpreadsheetRows();
-                fetch(appState.sheetsWebhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source: 'FitNotePro', rows: rows })
-                }).then(function () {
-                    if (notifyUser) showToast('✅ Dados enviados ao Google Planilhas!');
-                }).catch(function () {
-                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao link');
-                });
-            }
-
-            window.pullDataFromGoogleSheetsWebhook = async function (notifyUser) {
+            window.pushDataToGoogleSheetsWebhook = function (notifyUser) {
                 if (!appState.sheetsWebhookUrl) {
-                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
+                    if (notifyUser) {
+                        window.openSheetsLinkModal();
+                        showToast('⚠️ Cole primeiro a URL do Google Planilhas');
+                    }
                     return;
                 }
-                try {
-                    if (notifyUser) showToast('🔄 Buscando dados da Planilha Google...');
-                    const res = await fetch(appState.sheetsWebhookUrl + '?action=read&t=' + Date.now());
-                    const data = await res.json();
-                    const rows = Array.isArray(data && data.rows) ? data.rows : [];
-                    if (rows.length === 0) {
-                        if (notifyUser) showToast('ℹ️ A planilha ainda está vazia');
-                        return;
-                    }
-                    const importedMap = {};
-                    rows.forEach(function (r) {
-                        const cells = [
-                            r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
-                            r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, r.repeticoes,
-                            r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,
-                            r.anotacoesBrutas, r.atualizadoEm
-                        ];
-                        ingestImportedRow(importedMap, cells);
-                    });
-                    const list = Object.values(importedMap);
-                    if (list.length > 0) {
-                        appState.students = list;
-                        list.forEach(function (stu) { saveStudentRecordToCloud(stu); });
-                        loadStudentIntoWorkspace(list[0].id);
-                        renderAll();
-                        if (notifyUser) showToast('✅ ' + list.length + ' aluno(s) carregados da Planilha!');
-                    }
-                } catch (err) {
-                    if (notifyUser) showToast('⚠️ Atualize o Script no Google com a nova versão (doGet)');
-                }
-            };
-
-            window.copyAppsScriptCode = function () {
-                const scriptCode = [
-                    'function doGet(e) {',
-                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
-                    '  var values = sheet.getDataRange().getValues();',
-                    '  var rows = [];',
-                    '  for (var i = 1; i < values.length; i++) {',
-                    '    var r = values[i];',
-                    '    if (!r[1]) continue;',
-                    '    rows.push({',
-                    '      alunoId: String(r[0] || ""), alunoNome: String(r[1] || ""), objetivo: String(r[2] || ""),',
-                    '      whatsapp: String(r[3] || ""), observacoesAluno: String(r[4] || ""), tituloTreino: String(r[5] || ""),',
-                    '      ordemExercicio: r[6] || 0, exercicio: String(r[7] || ""), series: r[8] || 0,',
-                    '      repeticoes: r[9] instanceof Date ? (r[9].getDate() + "-" + (r[9].getMonth() + 1)) : String(r[9] || "").replace(/^\'+/, ""), cargaKg: r[10] || 0, intervalo: String(r[11] || ""),',
-                    '      notasExercicio: String(r[12] || ""), seriesConcluidas: String(r[13] || ""),',
-                    '      anotacoesBrutas: String(r[14] || ""), atualizadoEm: String(r[15] || "")',
-                    '    });',
-                    '  }',
-                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: rows }))',
-                    '    .setMimeType(ContentService.MimeType.JSON);',
-                    '}',
-                    '',
-                    'function doPost(e) {',
-                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
-                    '  var payload = JSON.parse(e.postData.contents);',
-                    '  var rows = payload.rows || [];',
-                    '  sheet.clearContents();',
-                    '  sheet.appendRow(["ID_Aluno","Aluno","Objetivo","WhatsApp","Observacoes_Aluno","Titulo_Treino","Ordem","Exercicio","Series","Repeticoes","Carga_kg","Intervalo","Observacoes_Exercicio","Progresso","Anotacoes_Bloco","Atualizado_Em"]);',
-                    '  rows.forEach(function(r) {',
-                    '    sheet.appendRow([r.alunoId,r.alunoNome,r.objetivo,r.whatsapp,r.observacoesAluno,r.tituloTreino,r.ordemExercicio,r.exercicio,r.series,r.repeticoes,r.cargaKg,r.intervalo,r.notasExercicio,r.seriesConcluidas,r.anotacoesBrutas,r.atualizadoEm]);',
-                    '  });',
-                    '  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);',
-                    '}'
-                ].join('\n');
-                copyTextFallback(scriptCode);
-                showToast('📜 Script bidirecional (doGet + doPost) copiado!');
-            };
-
-            window.closeSheetsLinkModal = function () {
-                const modal = document.getElementById('sheets-link-modal');
-                if (modal) modal.classList.add('hidden');
-            };
-
-            window.saveSheetsWebhookUrl = function () {
-                const inputEl = document.getElementById('sheets-webhook-url-input');
-                appState.sheetsWebhookUrl = String(inputEl && inputEl.value || '').trim();
-                updateSheetsWebhookStatusUI();
-                if (appState.sheetsWebhookUrl) {
-                    updateCloudBadge('synced', '✓ Planilha');
-                    pushDataToGoogleSheetsWebhook(true);
-                } else {
-                    updateCloudBadge('synced', '✓ Ativo');
-                    showToast('🔗 Link removido');
-                }
-            };
-
-            function pushDataToGoogleSheetsWebhook(notifyUser) {
-                if (!appState.sheetsWebhookUrl) return;
                 const rows = buildSpreadsheetRows();
-                updateCloudBadge('saving', '● Gravando');
+                updateCloudBadge('saving', '● Salvando Planilha');
                 fetch(appState.sheetsWebhookUrl, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ source: 'FitNotePro', rows: rows })
+                    body: JSON.stringify({
+                        source: 'FitNote Pro',
+                        updatedAt: new Date().toISOString(),
+                        rows: rows
+                    })
                 }).then(function () {
-                    updateCloudBadge('synced', '✓ Planilha');
-                    if (notifyUser) showToast('✅ Dados salvos na Planilha Google!');
+                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
+                    if (notifyUser) showToast('📊 Dados enviados para o Google Planilhas!');
                 }).catch(function () {
-                    updateCloudBadge('offline', '● Erro Sync');
-                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao link');
+                    updateCloudBadge('offline', '● Erro Planilha');
+                    if (notifyUser) showToast('⚠️ Não foi possível enviar para o Google Planilhas');
                 });
-            }
+            };
 
             window.pullDataFromGoogleSheetsWebhook = async function (notifyUser) {
                 if (!appState.sheetsWebhookUrl) {
@@ -2436,115 +2455,100 @@
                     return;
                 }
                 try {
-                    updateCloudBadge('saving', '● Carregando');
-                    if (notifyUser) showToast('🔄 Buscando dados da Planilha Google...');
-                    const separator = appState.sheetsWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
-                    const res = await fetch(appState.sheetsWebhookUrl + separator + 'action=read&t=' + Date.now(), {
+                    updateCloudBadge('saving', '● Lendo Planilha');
+                    if (notifyUser) showToast('🔄 Puxando dados do Google Planilhas...');
+                    const sep = appState.sheetsWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
+                    const res = await fetch(appState.sheetsWebhookUrl + sep + 't=' + Date.now(), {
                         method: 'GET',
                         redirect: 'follow'
                     });
                     const text = await res.text();
-                    const data = JSON.parse(text);
-                    const rows = Array.isArray(data && data.rows) ? data.rows : [];
-                    if (rows.length === 0) {
-                        updateCloudBadge('synced', '✓ Planilha');
-                        if (notifyUser) showToast('ℹ️ A planilha ainda está vazia');
-                        return;
-                    }
-                    const importedMap = {};
-                    rows.forEach(function (r) {
-                        const cells = [
-                            r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,
-                            r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, r.repeticoes,
-                            r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,
-                            r.anotacoesBrutas, r.atualizadoEm
-                        ];
-                        ingestImportedRow(importedMap, cells);
-                    });
-                    const list = Object.values(importedMap);
-                    if (list.length > 0) {
-                        isApplyingRemoteSnapshot = true;
-                        const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
-                            return s && !isExampleMarianaStudent(s);
+                    const parsed = JSON.parse(text);
+                    const rows = Array.isArray(parsed && parsed.rows) ? parsed.rows : (Array.isArray(parsed) ? parsed : []);
+
+                    if (rows.length > 0) {
+                        const importedStudentsMap = {};
+                        rows.forEach(function (r) {
+                            const cells = Array.isArray(r) ? r : [
+                                r.ID_Aluno || r.alunoId || '',
+                                r.Aluno || r.alunoNome || '',
+                                r.Objetivo || r.objetivo || 'Hipertrofia',
+                                r.WhatsApp || r.whatsapp || '',
+                                r.Observacoes_Aluno || r.observacoesAluno || '',
+                                r.Titulo_Treino || r.tituloTreino || 'Treino A',
+                                r.Ordem || r.ordemExercicio || 1,
+                                r.Exercicio || r.exercicio || '',
+                                r.Series || r.series || 3,
+                                sanitizeRepsValue(r.Repeticoes != null ? r.Repeticoes : (r.repeticoes != null ? r.repeticoes : '10-12')),
+                                r.Carga_kg != null ? r.Carga_kg : (r.cargaKg || 0),
+                                r.Intervalo || r.intervalo || '60s',
+                                r.Observacoes_Exercicio || r.notasExercicio || '',
+                                r.Progresso || r.seriesConcluidas || '0/0',
+                                r.Anotacoes_Bloco || r.anotacoesBrutas || '',
+                                r.Atualizado_Em || r.atualizadoEm || ''
+                            ];
+                            ingestImportedRow(importedStudentsMap, cells);
                         });
-                        list.forEach(function (sheetStu) {
-                            if (!sheetStu || isExampleMarianaStudent(sheetStu)) return;
-                            const idx = mergedStudents.findIndex(function (s) {
-                                return (s.id && sheetStu.id && s.id === sheetStu.id) ||
-                                    (s.name && sheetStu.name && s.name.toLowerCase() === sheetStu.name.toLowerCase());
+
+                        const importedList = Object.values(importedStudentsMap);
+                        if (importedList.length > 0) {
+                            isApplyingRemoteSnapshot = true;
+                            const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
+                                return s && !isExampleMarianaStudent(s);
                             });
-                            if (idx !== -1) {
-                                mergedStudents[idx] = Object.assign({}, mergedStudents[idx], sheetStu, {
-                                    id: mergedStudents[idx].id || sheetStu.id
+                            importedList.forEach(function (impStu) {
+                                const idx = mergedStudents.findIndex(function (s) {
+                                    return (s.id && impStu.id && s.id === impStu.id) ||
+                                        (s.name && impStu.name && s.name.toLowerCase() === impStu.name.toLowerCase());
                                 });
-                            } else {
-                                mergedStudents.unshift(sheetStu);
-                            }
-                        });
-                        appState.students = mergedStudents;
-                        appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
-                        if (!appState.selectedStudentId || !mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; })) {
-                            if (mergedStudents[0]) {
-                                loadStudentIntoWorkspace(mergedStudents[0].id);
-                            } else {
-                                appState.selectedStudentId = null;
-                                appState.studentName = '';
-                                appState.rawNotes = '';
-                                appState.exercises = [];
-                            }
-                        } else {
-                            const activeStu = mergedStudents.find(function (s) { return s.id === appState.selectedStudentId; });
-                            if (activeStu) {
-                                appState.studentName = activeStu.name || '';
-                                appState.rawNotes = typeof activeStu.rawNotes === 'string' ? activeStu.rawNotes : '';
-                                appState.workoutTitle = activeStu.workoutTitle || 'Treino A';
-                                appState.exercises = Array.isArray(activeStu.exercises) ? activeStu.exercises : [];
-                            }
+                                if (idx !== -1) {
+                                    mergedStudents[idx] = Object.assign({}, mergedStudents[idx], impStu, {
+                                        id: mergedStudents[idx].id || impStu.id
+                                    });
+                                } else {
+                                    mergedStudents.unshift(impStu);
+                                }
+                            });
+                            appState.students = mergedStudents;
+                            appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
+                            const targetId = (appState.selectedStudentId && mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; }))
+                                ? appState.selectedStudentId
+                                : mergedStudents[0].id;
+                            loadStudentIntoWorkspace(targetId);
+                            renderAll();
+                            isApplyingRemoteSnapshot = false;
+                            writeLocalBackup(buildSnapshotPayload());
+                            updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
+                            if (notifyUser) showToast('✅ ' + importedList.length + ' aluno(s) sincronizados da Planilha!');
+                            return;
                         }
-                        renderAll();
-                        isApplyingRemoteSnapshot = false;
-                        writeLocalBackup(buildSnapshotPayload());
-                        updateCloudBadge('synced', '✓ Planilha');
-                        if (notifyUser) showToast('✅ ' + mergedStudents.length + ' aluno(s) carregados da Planilha!');
-                    } else {
-                        isApplyingRemoteSnapshot = true;
-                        appState.students = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
-                            return s && !isExampleMarianaStudent(s);
-                        });
-                        if (isExampleMarianaStudent(appState.studentName) || isExampleMarianaStudent(appState.selectedStudentId)) {
-                            appState.selectedStudentId = null;
-                            appState.studentName = '';
-                            appState.rawNotes = '';
-                            appState.exercises = [];
-                        }
-                        renderAll();
-                        isApplyingRemoteSnapshot = false;
-                        writeLocalBackup(buildSnapshotPayload());
-                        updateCloudBadge('synced', '✓ Planilha');
                     }
+                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
+                    if (notifyUser) showToast('ℹ️ Nenhum aluno encontrado na planilha ainda');
                 } catch (err) {
-                    updateCloudBadge('offline', '● Erro Leitura');
+                    updateCloudBadge('offline', '● Erro Planilha');
                     if (notifyUser) showToast('⚠️ Verifique se implantou como "Qualquer pessoa" no Apps Script');
                 }
             };
 
-            window.copyAppsScriptCode = function () {
+            window.copySheetsAppsScriptCode = function () {
                 const scriptCode = [
                     'function doGet(e) {',
                     '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
-                    '  var values = sheet.getDataRange().getValues();',
+                    '  var values = sheet.getDataRange().getDisplayValues();',
+                    '  if (!values || values.length <= 1) {',
+                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: [] }))',
+                    '      .setMimeType(ContentService.MimeType.JSON);',
+                    '  }',
+                    '  var headers = values[0];',
                     '  var rows = [];',
                     '  for (var i = 1; i < values.length; i++) {',
-                    '    var r = values[i];',
-                    '    if (!r[1]) continue;',
-                    '    rows.push({',
-                    '      alunoId: String(r[0] || ""), alunoNome: String(r[1] || ""), objetivo: String(r[2] || ""),',
-                    '      whatsapp: String(r[3] || ""), observacoesAluno: String(r[4] || ""), tituloTreino: String(r[5] || ""),',
-                    '      ordemExercicio: r[6] || 0, exercicio: String(r[7] || ""), series: r[8] || 0,',
-                    '      repeticoes: String(r[9] || ""), cargaKg: r[10] || 0, intervalo: String(r[11] || ""),',
-                    '      notasExercicio: String(r[12] || ""), seriesConcluidas: String(r[13] || ""),',
-                    '      anotacoesBrutas: String(r[14] || ""), atualizadoEm: String(r[15] || "")',
-                    '    });',
+                    '    var obj = {};',
+                    '    for (var j = 0; j < headers.length; j++) {',
+                    '      var cellVal = String(values[i][j] == null ? "" : values[i][j]).replace(/^\'+/, "");',
+                    '      obj[headers[j]] = cellVal;',
+                    '    }',
+                    '    rows.push(obj);',
                     '  }',
                     '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: rows }))',
                     '    .setMimeType(ContentService.MimeType.JSON);',
@@ -2555,60 +2559,223 @@
                     '  var payload = JSON.parse(e.postData.contents);',
                     '  var rows = payload.rows || [];',
                     '  sheet.clearContents();',
-                    '  sheet.appendRow(["ID_Aluno","Aluno","Objetivo","WhatsApp","Observacoes_Aluno","Titulo_Treino","Ordem","Exercicio","Series","Repeticoes","Carga_kg","Intervalo","Observacoes_Exercicio","Progresso","Anotacoes_Bloco","Atualizado_Em"]);',
+                    '  sheet.appendRow([',
+                    '    "ID_Aluno", "Aluno", "Objetivo", "WhatsApp", "Observacoes_Aluno",',
+                    '    "Titulo_Treino", "Ordem", "Exercicio", "Series", "Repeticoes",',
+                    '    "Carga_kg", "Intervalo", "Observacoes_Exercicio", "Progresso",',
+                    '    "Anotacoes_Bloco", "Atualizado_Em"',
+                    '  ]);',
                     '  rows.forEach(function(r) {',
-                    '    sheet.appendRow([r.alunoId,r.alunoNome,r.objetivo,r.whatsapp,r.observacoesAluno,r.tituloTreino,r.ordemExercicio,r.exercicio,r.series,r.repeticoes,r.cargaKg,r.intervalo,r.notasExercicio,r.seriesConcluidas,r.anotacoesBrutas,r.atualizadoEm]);',
+                    '    var repsText = String(r.repeticoes == null ? "" : r.repeticoes).replace(/^\'+/, "");',
+                    '    sheet.appendRow([',
+                    '      r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,',
+                    '      r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, repsText,',
+                    '      r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,',
+                    '      r.anotacoesBrutas, r.atualizadoEm',
+                    '    ]);',
+                    '    var lastRow = sheet.getLastRow();',
+                    '    sheet.getRange(lastRow, 10).setNumberFormat("@").setValue(repsText);',
                     '  });',
-                    '  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);',
+                    '  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))',
+                    '    .setMimeType(ContentService.MimeType.JSON);',
                     '}'
                 ].join('\n');
                 copyTextFallback(scriptCode);
-                showToast('📜 Script bidirecional (doGet + doPost) copiado!');
+                showToast('📜 Script do Google Planilhas copiado!');
             };
 
-            window.copyConfiguredHtmlForGoogleSites = function () {
-                if (!appState.sheetsWebhookUrl) {
-                    showToast('⚠️ Cole e salve sua URL /exec do Google Apps Script primeiro!');
+            // Integração com Google Drive (Banco Automático + Armazenamento de Fotos)
+            function updateDriveWebhookStatusUI() {
+                const statusEl = document.getElementById('drive-webhook-status');
+                const inputEl = document.getElementById('drive-webhook-url-input');
+                const pullBtn = document.getElementById('btn-pull-google-drive');
+                if (inputEl && appState.driveWebhookUrl && inputEl.value !== appState.driveWebhookUrl) {
+                    inputEl.value = appState.driveWebhookUrl;
+                }
+                if (pullBtn) {
+                    pullBtn.classList.toggle('hidden', !appState.driveWebhookUrl);
+                }
+                if (statusEl) {
+                    if (appState.driveWebhookUrl) {
+                        statusEl.textContent = '● Google Drive conectado';
+                        statusEl.className = 'text-[10px] font-bold text-blue-400';
+                    } else {
+                        statusEl.textContent = 'Drive não vinculado';
+                        statusEl.className = 'text-[10px] font-semibold text-slate-500';
+                    }
+                }
+            }
+
+            window.openDriveLinkModal = function () {
+                updateDriveWebhookStatusUI();
+                const modal = document.getElementById('drive-link-modal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeDriveLinkModal = function () {
+                const modal = document.getElementById('drive-link-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.saveDriveWebhookUrl = function () {
+                const inputEl = document.getElementById('drive-webhook-url-input');
+                appState.driveWebhookUrl = String(inputEl && inputEl.value || '').trim();
+                updateDriveWebhookStatusUI();
+                writeLocalBackup(buildSnapshotPayload());
+                if (appState.driveWebhookUrl) {
+                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
+                    window.pushFullDatabaseToDrive(true);
+                } else {
+                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Local');
+                    showToast('☁️ Vínculo do Drive removido');
+                }
+            };
+
+            window.pushFullDatabaseToDrive = function (notifyUser) {
+                if (!appState.driveWebhookUrl) {
+                    if (notifyUser) {
+                        window.openDriveLinkModal();
+                        showToast('⚠️ Cole primeiro a URL do seu Google Drive');
+                    }
                     return;
                 }
-                const savedUrl = String(appState.sheetsWebhookUrl || '').trim();
-                window.closeSheetsLinkModal();
-                window.closeWhatsAppModal();
-                window.closeStudentShareModal();
-                window.closeExerciseModal();
-                window.closeLightbox();
-
-                ['sheets-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
+                syncActiveStudentRecord();
+                const snapshot = buildSnapshotPayload();
+                updateCloudBadge('saving', '● Salvando Drive');
+                fetch(appState.driveWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveDatabase',
+                        updatedAt: new Date().toISOString(),
+                        database: snapshot
+                    })
+                }).then(function () {
+                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
+                    if (notifyUser) showToast('☁️ Banco de dados salvo no Google Drive!');
+                }).catch(function () {
+                    updateCloudBadge('offline', '● Erro Drive');
+                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao Google Drive');
                 });
+            };
 
-                const cloneDoc = document.documentElement.cloneNode(true);
-                let rawHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-                rawHtml = rawHtml.replace(
-                    /(<div id="(?:sheets-link-modal|whatsapp-modal|student-share-modal|exercise-modal|media-lightbox-modal|live-camera-modal)" class=")([^"]*?)(")/g,
-                    function (_, p1, p2, p3) {
-                        const cleanClasses = p2.replace(/\bflex\b/g, '').trim();
-                        const hasHidden = /(?:^|\s)hidden(?:\s|$)/.test(cleanClasses);
-                        return p1 + (hasHidden ? cleanClasses : ('hidden ' + cleanClasses)).trim() + p3;
-                    }
-                );
-
-                const escapedUrl = savedUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                if (/const EMBEDDED_SHEETS_WEBHOOK_URL = '[^']*';/.test(rawHtml)) {
-                    rawHtml = rawHtml.replace(
-                        /const EMBEDDED_SHEETS_WEBHOOK_URL = '[^']*';/,
-                        "const EMBEDDED_SHEETS_WEBHOOK_URL = '" + escapedUrl + "';"
-                    );
-                } else {
-                    rawHtml = rawHtml.replace(
-                        /(\(function\s*\(\)\s*\{[\s\S]*?const DEFAULT_NOTES = [\s\S]*?\];)/,
-                        "$1\n\n            const EMBEDDED_SHEETS_WEBHOOK_URL = '" + escapedUrl + "';"
-                    );
+            window.pullDatabaseFromGoogleDrive = async function (notifyUser) {
+                if (!appState.driveWebhookUrl) {
+                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
+                    return;
                 }
+                try {
+                    updateCloudBadge('saving', '● Lendo Drive');
+                    if (notifyUser) showToast('🔄 Sincronizando com Google Drive...');
+                    const sep = appState.driveWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
+                    const res = await fetch(appState.driveWebhookUrl + sep + 'action=loadDatabase&t=' + Date.now(), {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    const text = await res.text();
+                    const parsed = JSON.parse(text);
+                    const remoteDb = parsed && parsed.database ? sanitizeSnapshotWithoutExampleStudent(parsed.database) : null;
 
-                copyTextFallback(rawHtml);
-                showToast('🌐 HTML limpo copiado! Cole no "Incorporar código" do Google Sites.');
+                    if (remoteDb && Array.isArray(remoteDb.students)) {
+                        isApplyingRemoteSnapshot = true;
+                        const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
+                            return s && !isExampleMarianaStudent(s);
+                        });
+                        remoteDb.students.forEach(function (driveStu) {
+                            if (!driveStu || isExampleMarianaStudent(driveStu)) return;
+                            const idx = mergedStudents.findIndex(function (s) {
+                                return (s.id && driveStu.id && s.id === driveStu.id) ||
+                                    (s.name && driveStu.name && s.name.toLowerCase() === driveStu.name.toLowerCase());
+                            });
+                            if (idx !== -1) {
+                                mergedStudents[idx] = Object.assign({}, mergedStudents[idx], driveStu);
+                            } else {
+                                mergedStudents.unshift(driveStu);
+                            }
+                        });
+
+                        appState.students = mergedStudents;
+                        appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
+                        if (remoteDb.appIconUrl && !appState.appIconUrl) {
+                            appState.appIconUrl = remoteDb.appIconUrl;
+                        }
+                        if (mergedStudents.length > 0) {
+                            const targetId = (appState.selectedStudentId && mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; }))
+                                ? appState.selectedStudentId
+                                : mergedStudents[0].id;
+                            loadStudentIntoWorkspace(targetId);
+                        }
+                        renderAll();
+                        isApplyingRemoteSnapshot = false;
+                        writeLocalBackup(buildSnapshotPayload());
+                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
+                        if (notifyUser) showToast('☁️ ' + mergedStudents.length + ' aluno(s) carregados do Drive!');
+                    } else {
+                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
+                        if (notifyUser) showToast('ℹ️ Nenhum dado anterior encontrado no Drive ainda');
+                    }
+                } catch (err) {
+                    updateCloudBadge('offline', '● Erro Drive');
+                    if (notifyUser) showToast('⚠️ Verifique se implantou como "Qualquer pessoa" no Apps Script');
+                }
+            };
+
+            window.copyDriveAppsScriptCode = function () {
+                const scriptCode = [
+                    'var FOLDER_NAME = "FitNote_Pro_Banco_Dados";',
+                    'var DB_FILE_NAME = "fitnote_pro_database.json";',
+                    '',
+                    'function getOrCreateAppFolder_() {',
+                    '  var folders = DriveApp.getFoldersByName(FOLDER_NAME);',
+                    '  if (folders.hasNext()) return folders.next();',
+                    '  return DriveApp.createFolder(FOLDER_NAME);',
+                    '}',
+                    '',
+                    'function doGet(e) {',
+                    '  var folder = getOrCreateAppFolder_();',
+                    '  var files = folder.getFilesByName(DB_FILE_NAME);',
+                    '  var db = null;',
+                    '  if (files.hasNext()) {',
+                    '    var content = files.next().getBlob().getDataAsString("UTF-8");',
+                    '    try { db = JSON.parse(content); } catch (err) { db = null; }',
+                    '  }',
+                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", database: db }))',
+                    '    .setMimeType(ContentService.MimeType.JSON);',
+                    '}',
+                    '',
+                    'function doPost(e) {',
+                    '  var folder = getOrCreateAppFolder_();',
+                    '  var payload = JSON.parse(e.postData.contents);',
+                    '  if (payload.action === "uploadMedia" && payload.dataUrl) {',
+                    '    var parts = payload.dataUrl.split(",");',
+                    '    var mimeMatch = parts[0].match(/data:([^;]+);base64/);',
+                    '    var mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";',
+                    '    var bytes = Utilities.base64Decode(parts[1]);',
+                    '    var blob = Utilities.newBlob(bytes, mimeType, payload.fileName || ("FitNote_" + Date.now() + ".jpg"));',
+                    '    var file = folder.createFile(blob);',
+                    '    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
+                    '    var directUrl = "https://drive.google.com/uc?export=view&id=" + file.getId();',
+                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", fileId: file.getId(), fileUrl: directUrl }))',
+                    '      .setMimeType(ContentService.MimeType.JSON);',
+                    '  }',
+                    '  if (payload.action === "saveDatabase" && payload.database) {',
+                    '    var files = folder.getFilesByName(DB_FILE_NAME);',
+                    '    var jsonText = JSON.stringify(payload.database, null, 2);',
+                    '    if (files.hasNext()) {',
+                    '      files.next().setContent(jsonText);',
+                    '    } else {',
+                    '      folder.createFile(DB_FILE_NAME, jsonText, MimeType.PLAIN_TEXT);',
+                    '    }',
+                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))',
+                    '      .setMimeType(ContentService.MimeType.JSON);',
+                    '  }',
+                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ignored" }))',
+                    '    .setMimeType(ContentService.MimeType.JSON);',
+                    '}'
+                ].join('\n');
+                copyTextFallback(scriptCode);
+                showToast('📜 Script do Google Drive copiado!');
             };
 
             function hydrateState() {
@@ -2640,9 +2807,7 @@
                             return;
                         }
                     }
-                } catch (err) {
-                    // Mantém estado padrão em caso de erro de leitura
-                }
+                } catch (err) {}
 
                 const backup = readLocalBackup();
                 if (backup) {
@@ -2654,6 +2819,9 @@
                     if (typeof backup.appIconUrl === 'string') appState.appIconUrl = backup.appIconUrl;
                     if (typeof backup.sheetsWebhookUrl === 'string' && backup.sheetsWebhookUrl.trim()) {
                         appState.sheetsWebhookUrl = backup.sheetsWebhookUrl.trim();
+                    }
+                    if (typeof backup.driveWebhookUrl === 'string' && backup.driveWebhookUrl.trim()) {
+                        appState.driveWebhookUrl = backup.driveWebhookUrl.trim();
                     }
                     if (Array.isArray(backup.recentStudents)) {
                         appState.recentStudents = backup.recentStudents.filter(function (n) {
@@ -2698,6 +2866,7 @@
             function renderAll() {
                 renderAppBrandIcon();
                 updateSheetsWebhookStatusUI();
+                updateDriveWebhookStatusUI();
                 renderStudentsList();
                 const notesTa = document.getElementById('raw-notes-input');
                 if (notesTa && notesTa.value !== appState.rawNotes) {
@@ -2742,8 +2911,7 @@
             }
 
             function initApp() {
-                // Garante que nenhum modal fique sobreposto bloqueando cliques na inicialização
-                ['sheets-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
+                ['sheets-link-modal', 'drive-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
                     const modalEl = document.getElementById(id);
                     if (modalEl) modalEl.classList.add('hidden');
                 });
@@ -2763,3 +2931,4 @@
     </script>
 </body>
 </html>
+```
