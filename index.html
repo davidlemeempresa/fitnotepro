@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -298,7 +299,7 @@
                             </button>
                         </div>
                     </div>
-                    <div id="workout-photo-preview" class="mt-2.5 flex items-center gap-3"></div>
+                    <div id="workout-photo-preview" class="mt-2.5"></div>
                 </div>
 
                 <button type="button" onclick="window.openStudentShareModal()" class="coach-only-action w-full py-2.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-slate-100 flex items-center justify-center gap-2 transition">
@@ -395,20 +396,23 @@
                     <input id="modal-ex-notes" type="text" placeholder="Ex: Cadência controlada, pausa 1s" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
                 </div>
 
-                <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
-                    <span id="modal-photo-status" class="text-xs text-slate-400">Sem foto/vídeo</span>
-                    <div class="flex items-center gap-1.5">
-                        <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200 cursor-pointer">
-                            📁 Galeria
-                            <input type="file" accept="image/*,video/*" onchange="window.handleModalPhotoInput(event)" class="hidden">
-                        </label>
-                        <button type="button" onclick="window.openLiveCamera('modal', null, 'photo')" class="px-2.5 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-xs font-semibold text-blue-200">
-                            📷 Foto
-                        </button>
-                        <button type="button" onclick="window.openLiveCamera('modal', null, 'video')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
-                            🎬 10s
-                        </button>
+                <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="modal-photo-status" class="text-xs text-slate-400">Sem foto/vídeo</span>
+                        <div class="flex items-center gap-1.5">
+                            <label class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200 cursor-pointer">
+                                📁 Galeria
+                                <input type="file" accept="image/*,video/*" onchange="window.handleModalPhotoInput(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="window.openLiveCamera('modal', null, 'photo')" class="px-2.5 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-xs font-semibold text-blue-200">
+                                📷 Foto
+                            </button>
+                            <button type="button" onclick="window.openLiveCamera('modal', null, 'video')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-semibold text-emerald-200">
+                                🎬 10s
+                            </button>
+                        </div>
                     </div>
+                    <div id="modal-media-preview-box"></div>
                 </div>
             </div>
 
@@ -687,7 +691,7 @@
                     }
                 } catch (e) {}
 
-                const chosen = parsedWin || parsedLs;
+                const chosen = parsedLs || parsedWin;
                 if (!chosen) return null;
                 return sanitizeSnapshotWithoutExampleStudent(chosen);
             }
@@ -703,7 +707,31 @@
                         if (window.localStorage) {
                             window.localStorage.setItem(STORAGE_KEY, serialized);
                         }
-                    } catch (e) {}
+                    } catch (e) {
+                        try {
+                            const lightSnapshot = Object.assign({}, cleanSnapshot, {
+                                workoutMediaUrl: (cleanSnapshot.workoutMediaUrl || '').indexOf('data:') === 0 ? '' : cleanSnapshot.workoutMediaUrl,
+                                students: (cleanSnapshot.students || []).map(function (s) {
+                                    return Object.assign({}, s, {
+                                        workoutMediaUrl: (s.workoutMediaUrl || '').indexOf('data:') === 0 ? '' : s.workoutMediaUrl,
+                                        exercises: (s.exercises || []).map(function (ex) {
+                                            return Object.assign({}, ex, {
+                                                mediaUrl: (ex.mediaUrl || '').indexOf('data:') === 0 ? '' : ex.mediaUrl
+                                            });
+                                        })
+                                    });
+                                }),
+                                exercises: (cleanSnapshot.exercises || []).map(function (ex) {
+                                    return Object.assign({}, ex, {
+                                        mediaUrl: (ex.mediaUrl || '').indexOf('data:') === 0 ? '' : ex.mediaUrl
+                                    });
+                                })
+                            });
+                            if (window.localStorage) {
+                                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lightSnapshot));
+                            }
+                        } catch (e2) {}
+                    }
                 } catch (e) {}
             }
 
@@ -780,6 +808,31 @@
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#39;');
             }
+
+            function normalizeDisplayMediaUrl(url) {
+                const u = String(url || '').trim();
+                if (!u) return '';
+                const driveUcMatch = u.match(/drive\.google\.com\/(?:uc\?[^#]*id=|file\/d\/)([a-zA-Z0-9_-]+)/);
+                if (driveUcMatch && driveUcMatch[1]) {
+                    return 'https://lh3.googleusercontent.com/d/' + driveUcMatch[1];
+                }
+                return u;
+            }
+
+            window.handleImageLoadFallback = function (imgEl, fallbackDataUrl) {
+                if (!imgEl) return;
+                const currentSrc = String(imgEl.getAttribute('src') || '');
+                const lhMatch = currentSrc.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+                if (lhMatch && lhMatch[1] && !imgEl.dataset.triedThumb) {
+                    imgEl.dataset.triedThumb = '1';
+                    imgEl.src = 'https://drive.google.com/thumbnail?id=' + lhMatch[1] + '&sz=w1000';
+                    return;
+                }
+                if (fallbackDataUrl && currentSrc !== fallbackDataUrl && !imgEl.dataset.triedFallback) {
+                    imgEl.dataset.triedFallback = '1';
+                    imgEl.src = fallbackDataUrl;
+                }
+            };
 
             function parseRestToSeconds(restStr) {
                 const s = String(restStr || '60s').trim().toLowerCase();
@@ -1131,11 +1184,13 @@
                             '"><span>' + (checked ? '✓' : '○') + '</span><span>S' + (s + 1) + '</span></button>';
                     }
 
-                    const mediaHtml = ex.mediaUrl
+                    const displayExMedia = normalizeDisplayMediaUrl(ex.mediaUrl);
+                    const fallbackExMedia = ex._localPreviewUrl || '';
+                    const mediaHtml = displayExMedia
                         ? '<div class="mt-2.5 relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">' +
                             (ex.mediaType === 'video'
-                                ? '<video src="' + ex.mediaUrl + '" controls playsinline class="w-full max-h-48 object-cover"></video>'
-                                : '<img src="' + ex.mediaUrl + '" onclick="window.openLightbox(\'' + ex.mediaUrl + '\',\'image\')" class="w-full max-h-48 object-cover cursor-pointer">') +
+                                ? '<video src="' + escapeHtml(displayExMedia) + '" controls playsinline class="w-full max-h-48 object-cover"></video>'
+                                : '<img src="' + escapeHtml(displayExMedia) + '" onerror="window.handleImageLoadFallback(this, ' + escapeHtml(JSON.stringify(fallbackExMedia)) + ')" onclick="window.openLightbox(this.src,\'image\')" class="w-full max-h-48 object-cover cursor-pointer">') +
                             '<button type="button" onclick="window.removeExerciseMedia(\'' + ex.id + '\')" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[11px] font-bold text-rose-300">✕ Remover</button>' +
                           '</div>'
                         : '<div class="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800/90">' +
@@ -1325,9 +1380,38 @@
             function renderAppBrandIcon() {
                 const box = document.getElementById('app-brand-icon-box');
                 if (!box) return;
-                if (appState.appIconUrl) {
-                    box.innerHTML = '<img src="' + appState.appIconUrl + '" alt="Ícone" class="w-full h-full object-cover">';
+                const displayIcon = normalizeDisplayMediaUrl(appState.appIconUrl);
+                if (displayIcon) {
+                    box.innerHTML = '<img src="' + escapeHtml(displayIcon) + '" onerror="window.handleImageLoadFallback(this, ' + escapeHtml(JSON.stringify(appState._localIconUrl || '')) + ')" alt="Ícone" class="w-full h-full object-cover">';
                 }
+            }
+
+            function optimizeImageDataUrl(rawDataUrl, maxDimension, quality, callback) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = maxDimension || 960;
+                    let w = img.width || 800;
+                    let h = img.height || 800;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality || 0.78));
+                };
+                img.onerror = function () {
+                    callback(rawDataUrl);
+                };
+                img.src = rawDataUrl;
             }
 
             async function uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, prefixLabel) {
@@ -1353,10 +1437,13 @@
                     });
                     const text = await res.text();
                     const parsed = JSON.parse(text);
-                    if (parsed && parsed.status === 'ok' && parsed.fileUrl) {
+                    if (parsed && parsed.status === 'ok' && (parsed.fileId || parsed.fileUrl)) {
                         updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
                         showToast('☁️ Foto salva automaticamente no Google Drive!');
-                        return parsed.fileUrl;
+                        if (parsed.fileId) {
+                            return 'https://lh3.googleusercontent.com/d/' + parsed.fileId;
+                        }
+                        return normalizeDisplayMediaUrl(parsed.fileUrl);
                     }
                 } catch (err) {
                     updateCloudBadge('offline', '● Drive Local');
@@ -1365,7 +1452,8 @@
             }
 
             window.handleAppIconUpload = function (event) {
-                const file = event.target && event.target.files && event.target.files[0];
+                const input = event && event.target;
+                const file = input && input.files && input.files[0];
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = function (e) {
@@ -1379,7 +1467,8 @@
                         const sx = (img.width - minSide) / 2;
                         const sy = (img.height - minSide) / 2;
                         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 256, 256);
-                        const localDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+                        const localDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                        appState._localIconUrl = localDataUrl;
                         appState.appIconUrl = localDataUrl;
                         renderAppBrandIcon();
                         persistState();
@@ -1395,24 +1484,28 @@
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
+                if (input) input.value = '';
             };
 
             function renderWorkoutMediaPreview() {
                 const preview = document.getElementById('workout-photo-preview');
                 const btnRemove = document.getElementById('btn-remove-workout-photo');
-                if (btnRemove) btnRemove.classList.toggle('hidden', !appState.workoutMediaUrl);
+                const displayMedia = normalizeDisplayMediaUrl(appState.workoutMediaUrl);
+                if (btnRemove) btnRemove.classList.toggle('hidden', !displayMedia);
                 if (!preview) return;
-                if (!appState.workoutMediaUrl) {
+                if (!displayMedia) {
                     preview.innerHTML = '';
                     return;
                 }
+                const fallbackLocal = appState._localWorkoutMediaUrl || '';
                 preview.innerHTML = appState.workoutMediaType === 'video'
-                    ? '<video src="' + appState.workoutMediaUrl + '" controls playsinline class="w-full max-h-44 rounded-2xl border border-slate-800 object-cover"></video>'
-                    : '<img src="' + appState.workoutMediaUrl + '" onclick="window.openLightbox(\'' + appState.workoutMediaUrl + '\',\'image\')" class="w-full max-h-44 rounded-2xl border border-slate-800 object-cover cursor-pointer">';
+                    ? '<video src="' + escapeHtml(displayMedia) + '" controls playsinline class="w-full max-h-48 rounded-2xl border border-slate-800 object-cover"></video>'
+                    : '<img src="' + escapeHtml(displayMedia) + '" onerror="window.handleImageLoadFallback(this, ' + escapeHtml(JSON.stringify(fallbackLocal)) + ')" onclick="window.openLightbox(this.src,\'image\')" class="w-full max-h-48 rounded-2xl border border-slate-800 object-cover cursor-pointer">';
             }
 
             window.removeWorkoutPhoto = function () {
                 appState.workoutMediaUrl = '';
+                appState._localWorkoutMediaUrl = '';
                 appState.workoutMediaType = 'image';
                 renderWorkoutMediaPreview();
                 persistState();
@@ -1422,6 +1515,7 @@
                 const ex = appState.exercises.find(function (item) { return item.id === exId; });
                 if (!ex) return;
                 ex.mediaUrl = '';
+                ex._localPreviewUrl = '';
                 ex.mediaType = 'image';
                 renderExercisesList();
                 persistState();
@@ -1432,14 +1526,23 @@
                 const isVideo = file.type && file.type.indexOf('video/') === 0;
                 const reader = new FileReader();
                 reader.onload = function (e) {
-                    callback(e.target.result, isVideo ? 'video' : 'image');
+                    const rawResult = e.target.result;
+                    if (isVideo) {
+                        callback(rawResult, 'video');
+                    } else {
+                        optimizeImageDataUrl(rawResult, 960, 0.78, function (compressedUrl) {
+                            callback(compressedUrl, 'image');
+                        });
+                    }
                 };
                 reader.readAsDataURL(file);
             }
 
             window.handleWorkoutFileUpload = function (event) {
-                const file = event.target && event.target.files && event.target.files[0];
+                const input = event && event.target;
+                const file = input && input.files && input.files[0];
                 readMediaFile(file, async function (url, type) {
+                    appState._localWorkoutMediaUrl = url;
                     appState.workoutMediaUrl = url;
                     appState.workoutMediaType = type;
                     renderWorkoutMediaPreview();
@@ -1453,13 +1556,16 @@
                         showToast('📎 Mídia anexada ao check-in');
                     }
                 });
+                if (input) input.value = '';
             };
 
             window.handleExerciseFileUpload = function (event, exId) {
-                const file = event.target && event.target.files && event.target.files[0];
+                const input = event && event.target;
+                const file = input && input.files && input.files[0];
                 readMediaFile(file, async function (url, type) {
                     const ex = appState.exercises.find(function (item) { return item.id === exId; });
                     if (!ex) return;
+                    ex._localPreviewUrl = url;
                     ex.mediaUrl = url;
                     ex.mediaType = type;
                     renderExercisesList();
@@ -1474,11 +1580,26 @@
                         showToast('📎 Mídia anexada ao exercício');
                     }
                 });
+                if (input) input.value = '';
             };
+
+            function renderModalMediaPreview() {
+                const previewBox = document.getElementById('modal-media-preview-box');
+                if (!previewBox) return;
+                const displayUrl = normalizeDisplayMediaUrl(modalDraft.mediaUrl);
+                if (!displayUrl) {
+                    previewBox.innerHTML = '';
+                    return;
+                }
+                previewBox.innerHTML = modalDraft.mediaType === 'video'
+                    ? '<video src="' + escapeHtml(displayUrl) + '" controls playsinline class="w-full max-h-36 rounded-xl border border-slate-800 object-cover"></video>'
+                    : '<img src="' + escapeHtml(displayUrl) + '" onerror="window.handleImageLoadFallback(this, ' + escapeHtml(JSON.stringify(modalDraft._localPreviewUrl || '')) + ')" class="w-full max-h-36 rounded-xl border border-slate-800 object-cover">';
+            }
 
             // Câmera Ao Vivo (Foto & Vídeo 10s) com Upload Automático para o Google Drive
             async function applyCapturedMedia(dataUrl, mediaType) {
                 if (liveCam.targetType === 'workout') {
+                    appState._localWorkoutMediaUrl = dataUrl;
                     appState.workoutMediaUrl = dataUrl;
                     appState.workoutMediaType = mediaType;
                     renderWorkoutMediaPreview();
@@ -1492,6 +1613,7 @@
                 } else if (liveCam.targetType === 'exercise' && liveCam.targetId) {
                     const ex = appState.exercises.find(function (item) { return item.id === liveCam.targetId; });
                     if (ex) {
+                        ex._localPreviewUrl = dataUrl;
                         ex.mediaUrl = dataUrl;
                         ex.mediaType = mediaType;
                         renderExercisesList();
@@ -1505,13 +1627,16 @@
                         }
                     }
                 } else if (liveCam.targetType === 'modal') {
+                    modalDraft._localPreviewUrl = dataUrl;
                     modalDraft.mediaUrl = dataUrl;
                     modalDraft.mediaType = mediaType;
+                    renderModalMediaPreview();
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = mediaType === 'video' ? '🎬 Vídeo 10s pronto' : '📷 Foto pronta';
                     const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_Exercicio');
                     if (driveUrl && driveUrl !== dataUrl) {
                         modalDraft.mediaUrl = driveUrl;
+                        renderModalMediaPreview();
                         if (st) st.textContent = '☁️ Salvo no Google Drive';
                     }
                 }
@@ -1571,11 +1696,23 @@
             window.captureLivePhoto = function () {
                 const videoEl = document.getElementById('live-camera-video');
                 if (!videoEl || !videoEl.videoWidth) return;
+                const maxDim = 960;
+                let w = videoEl.videoWidth;
+                let h = videoEl.videoHeight;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
                 const canvas = document.createElement('canvas');
-                canvas.width = videoEl.videoWidth;
-                canvas.height = videoEl.videoHeight;
-                canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(videoEl, 0, 0, w, h);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
                 window.closeLiveCamera();
                 showToast('📷 Foto capturada!');
                 applyCapturedMedia(dataUrl, 'image');
@@ -1646,7 +1783,11 @@
                     document.getElementById('modal-ex-weight').value = ex.weight || 0;
                     document.getElementById('modal-ex-rest').value = ex.rest || '60s';
                     document.getElementById('modal-ex-notes').value = ex.notes || '';
-                    modalDraft = { mediaUrl: ex.mediaUrl || '', mediaType: ex.mediaType || 'image' };
+                    modalDraft = {
+                        mediaUrl: ex.mediaUrl || '',
+                        _localPreviewUrl: ex._localPreviewUrl || '',
+                        mediaType: ex.mediaType || 'image'
+                    };
                     if (statusEl) statusEl.textContent = ex.mediaUrl ? 'Mídia anexada' : 'Sem foto/vídeo';
                     if (delBtn) delBtn.classList.remove('hidden');
                 } else {
@@ -1657,10 +1798,11 @@
                     document.getElementById('modal-ex-weight').value = 0;
                     document.getElementById('modal-ex-rest').value = '60s';
                     document.getElementById('modal-ex-notes').value = '';
-                    modalDraft = { mediaUrl: '', mediaType: 'image' };
+                    modalDraft = { mediaUrl: '', _localPreviewUrl: '', mediaType: 'image' };
                     if (statusEl) statusEl.textContent = 'Sem foto/vídeo';
                     if (delBtn) delBtn.classList.add('hidden');
                 }
+                renderModalMediaPreview();
                 if (modal) modal.classList.remove('hidden');
             };
 
@@ -1670,18 +1812,23 @@
             };
 
             window.handleModalPhotoInput = function (event) {
-                const file = event.target && event.target.files && event.target.files[0];
+                const input = event && event.target;
+                const file = input && input.files && input.files[0];
                 readMediaFile(file, async function (url, type) {
+                    modalDraft._localPreviewUrl = url;
                     modalDraft.mediaUrl = url;
                     modalDraft.mediaType = type;
+                    renderModalMediaPreview();
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = type === 'video' ? '🎬 Vídeo anexado' : '📷 Foto anexada';
                     const driveUrl = await uploadMediaDataUrlToGoogleDrive(url, type, 'Modal_Exercicio');
                     if (driveUrl && driveUrl !== url) {
                         modalDraft.mediaUrl = driveUrl;
+                        renderModalMediaPreview();
                         if (st) st.textContent = '☁️ Salvo no Google Drive';
                     }
                 });
+                if (input) input.value = '';
             };
 
             window.saveExerciseFromModal = function () {
@@ -1706,6 +1853,7 @@
                         ex.rest = rest;
                         ex.notes = notes;
                         ex.mediaUrl = modalDraft.mediaUrl;
+                        ex._localPreviewUrl = modalDraft._localPreviewUrl || '';
                         ex.mediaType = modalDraft.mediaType;
                     }
                 } else {
@@ -1719,6 +1867,7 @@
                         notes: notes,
                         completedSets: new Array(sets).fill(false),
                         mediaUrl: modalDraft.mediaUrl,
+                        _localPreviewUrl: modalDraft._localPreviewUrl || '',
                         mediaType: modalDraft.mediaType
                     });
                 }
@@ -1745,9 +1894,10 @@
                 const modal = document.getElementById('media-lightbox-modal');
                 const content = document.getElementById('lightbox-content');
                 if (!modal || !content) return;
+                const displayUrl = normalizeDisplayMediaUrl(url);
                 content.innerHTML = type === 'video'
-                    ? '<video src="' + url + '" controls autoplay class="max-h-[85vh] rounded-2xl"></video>'
-                    : '<img src="' + url + '" class="max-h-[85vh] rounded-2xl object-contain">';
+                    ? '<video src="' + escapeHtml(displayUrl) + '" controls autoplay class="max-h-[85vh] rounded-2xl"></video>'
+                    : '<img src="' + escapeHtml(displayUrl) + '" onerror="window.handleImageLoadFallback(this, \'\')" class="max-h-[85vh] rounded-2xl object-contain">';
                 modal.classList.remove('hidden');
             };
 
@@ -2087,6 +2237,7 @@
                 renderStudentsList();
                 renderStudentHeader();
                 renderProgressBar();
+                renderWorkoutMediaPreview();
                 renderExercisesList();
                 persistState();
             };
@@ -2754,7 +2905,7 @@
                     '    var blob = Utilities.newBlob(bytes, mimeType, payload.fileName || ("FitNote_" + Date.now() + ".jpg"));',
                     '    var file = folder.createFile(blob);',
                     '    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
-                    '    var directUrl = "https://drive.google.com/uc?export=view&id=" + file.getId();',
+                    '    var directUrl = "https://lh3.googleusercontent.com/d/" + file.getId();',
                     '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", fileId: file.getId(), fileUrl: directUrl }))',
                     '      .setMimeType(ContentService.MimeType.JSON);',
                     '  }',
