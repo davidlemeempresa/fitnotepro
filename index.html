@@ -651,6 +651,7 @@
                 activeTab: 'students',
                 fontScale: 'md',
                 studentOnlyMode: false,
+                isLockedStudentLink: false,
                 selectedStudentId: null,
                 selectedWorkoutId: null,
                 students: [],
@@ -1125,6 +1126,10 @@
             };
 
             window.convertNotesToWorkout = function () {
+                const notesTa = document.getElementById('raw-notes-input');
+                if (notesTa) {
+                    appState.rawNotes = String(notesTa.value || '');
+                }
                 const parsed = parseNotesText(appState.rawNotes);
                 if (parsed.exercises.length === 0) {
                     showToast('⚠️ Escreva ao menos 1 exercício nas anotações');
@@ -2092,7 +2097,7 @@
                 const subtitle = document.getElementById('header-subtitle');
                 if (tabsBar) tabsBar.classList.toggle('hidden', appState.studentOnlyMode);
                 if (bottomBar) bottomBar.classList.toggle('hidden', appState.studentOnlyMode);
-                if (exitBtn) exitBtn.classList.toggle('hidden', !appState.studentOnlyMode);
+                if (exitBtn) exitBtn.classList.toggle('hidden', !appState.studentOnlyMode || appState.isLockedStudentLink);
                 if (subtitle) subtitle.textContent = appState.studentOnlyMode ? 'Ficha do Aluno' : 'Anotações & Ficha de Treino';
                 document.querySelectorAll('.coach-only-action').forEach(function (el) {
                     el.classList.toggle('hidden', appState.studentOnlyMode);
@@ -2100,6 +2105,10 @@
             }
 
             window.setStudentOnlyMode = function (enabled) {
+                if (appState.isLockedStudentLink && !enabled) {
+                    showToast('🔒 Acesso restrito à ficha do aluno');
+                    return;
+                }
                 appState.studentOnlyMode = Boolean(enabled);
                 applyStudentModeVisibility();
                 window.switchTab('workout');
@@ -2965,6 +2974,7 @@
                                 };
                             });
                             appState.studentOnlyMode = true;
+                            appState.isLockedStudentLink = true;
                             appState.activeTab = 'workout';
                             return;
                         }
