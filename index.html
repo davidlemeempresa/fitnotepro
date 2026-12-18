@@ -2380,7 +2380,7 @@
                     const exCount = stu.workouts.reduce(function (acc, w) {
                         return acc + (Array.isArray(w.exercises) ? w.exercises.length : 0);
                     }, 0);
-                    return '<div class="p-3.5 rounded-3xl bg-slate-900/95 border ' + (isSelected ? 'border-blue-500/60' : 'border-slate-800') + ' space-y-2.5 shadow-md">' +
+                    return '<div onclick="window.selectStudentForWorkout(\'' + stu.id + '\')" class="p-3.5 rounded-3xl bg-slate-900/95 border ' + (isSelected ? 'border-blue-500/60' : 'border-slate-800') + ' space-y-2.5 shadow-md cursor-pointer hover:border-blue-500/50 transition">' +
                         '<div class="flex items-start justify-between gap-2">' +
                             '<div class="min-w-0">' +
                                 '<div class="flex items-center gap-2">' +
@@ -2391,13 +2391,13 @@
                                 (stu.notes ? '<p class="text-[11px] text-slate-500 mt-1 truncate">' + escapeHtml(stu.notes) + '</p>' : '') +
                             '</div>' +
                             '<div class="flex items-center gap-1 shrink-0">' +
-                                '<button type="button" onclick="window.editRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">Editar</button>' +
-                                '<button type="button" onclick="window.deleteRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-300">✕</button>' +
+                                '<button type="button" onclick="event.stopPropagation(); window.editRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">Editar</button>' +
+                                '<button type="button" onclick="event.stopPropagation(); window.deleteRegisteredStudent(\'' + stu.id + '\')" class="px-2 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-300">✕</button>' +
                             '</div>' +
                         '</div>' +
                         '<div class="grid grid-cols-2 gap-2">' +
-                            '<button type="button" onclick="window.selectStudentForNotes(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-extrabold text-blue-200 transition">📝 Fazer Anotações</button>' +
-                            '<button type="button" onclick="window.selectStudentForWorkout(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">📋 Ver Fichas (' + sheetsCount + ')</button>' +
+                            '<button type="button" onclick="event.stopPropagation(); window.selectStudentForNotes(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-extrabold text-blue-200 transition">📝 Fazer Anotações</button>' +
+                            '<button type="button" onclick="event.stopPropagation(); window.selectStudentForWorkout(\'' + stu.id + '\')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">📋 Ver Fichas (' + sheetsCount + ')</button>' +
                         '</div>' +
                     '</div>';
                 }).join('');
@@ -2524,10 +2524,25 @@
             }
 
             window.selectStudentForNotes = function (studentId) {
-                loadStudentIntoWorkspace(studentId);
-                persistState();
-                renderAll();
+                try {
+                    loadStudentIntoWorkspace(studentId);
+                } catch (err) {
+                    console.error('Erro ao carregar aluno para anotações:', err);
+                }
                 window.switchTab('notes');
+                try { renderAll(); } catch (err) {}
+                try { persistState(); } catch (err) {}
+            };
+
+            window.selectStudentForWorkout = function (studentId) {
+                try {
+                    loadStudentIntoWorkspace(studentId);
+                } catch (err) {
+                    console.error('Erro ao carregar ficha do aluno:', err);
+                }
+                window.switchTab('workout');
+                try { renderAll(); } catch (err) {}
+                try { persistState(); } catch (err) {}
             };
 
             window.selectStudentForWorkout = function (studentId) {
