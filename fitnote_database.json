@@ -1,0 +1,27 @@
+{
+  "activeTab": "students",
+  "fontScale": "md",
+  "studentOnlyMode": false,
+  "isLockedStudentLink": false,
+  "selectedStudentId": null,
+  "selectedWorkoutId": null,
+  "students": [],
+  "studentName": "",
+  "recentStudents": [
+    "Fabi e Juliano",
+    "Lem4"
+  ],
+  "workoutTitle": "Treino A",
+  "rawNotes": "",
+  "appIconUrl": "",
+  "githubConfig": {
+    "owner": "davidlemeempresa",
+    "repo": "fitnotepro",
+    "branch": "main",
+    "dbPath": "fitnote_database.json",
+    "token": ""
+  },
+  "workoutMediaUrl": "",
+  "workoutMediaType": "image",
+  "exercises": []
+}
