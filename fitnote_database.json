@@ -12,14 +12,14 @@
       "goal": "Saúde & Mobilidade",
       "phone": "",
       "notes": "Condromalacia e Artrose nos Joelhos",
-      "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco Canivete \n",
+      "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
       "workoutTitle": "Treino A",
       "exercises": [],
       "workouts": [
         {
           "id": "wrk_1798037851969_0",
           "title": "Treino A",
-          "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco Canivete \n",
+          "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
           "mediaUrl": "",
           "mediaType": "image",
           "exercises": []
@@ -37,7 +37,7 @@
     "Lem4"
   ],
   "workoutTitle": "Treino A",
-  "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco Canivete \n",
+  "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
   "appIconUrl": "",
   "githubConfig": {
     "owner": "davidlemeempresa",
