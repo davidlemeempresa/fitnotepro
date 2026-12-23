@@ -1,18 +1,43 @@
 {
-  "activeTab": "students",
+  "activeTab": "notes",
   "fontScale": "md",
   "studentOnlyMode": false,
   "isLockedStudentLink": false,
-  "selectedStudentId": null,
-  "selectedWorkoutId": null,
-  "students": [],
-  "studentName": "",
+  "selectedStudentId": "stu_1798037851966",
+  "selectedWorkoutId": "wrk_1798037851969_0",
+  "students": [
+    {
+      "id": "stu_1798037851966",
+      "name": "Kadidja",
+      "goal": "Saúde & Mobilidade",
+      "phone": "",
+      "notes": "Condromalacia e Artrose nos Joelhos",
+      "rawNotes": "Treino A — \n",
+      "workoutTitle": "Treino A",
+      "exercises": [],
+      "workouts": [
+        {
+          "id": "wrk_1798037851969_0",
+          "title": "Treino A",
+          "rawNotes": "Treino A — \n",
+          "mediaUrl": "",
+          "mediaType": "image",
+          "exercises": []
+        }
+      ],
+      "activeWorkoutId": "wrk_1798037851969_0",
+      "workoutMediaUrl": "",
+      "workoutMediaType": "image"
+    }
+  ],
+  "studentName": "Kadidja",
   "recentStudents": [
+    "Kadidja",
     "Fabi e Juliano",
     "Lem4"
   ],
   "workoutTitle": "Treino A",
-  "rawNotes": "",
+  "rawNotes": "Treino A — \n",
   "appIconUrl": "",
   "githubConfig": {
     "owner": "davidlemeempresa",
