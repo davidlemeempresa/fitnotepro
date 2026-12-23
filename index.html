@@ -65,34 +65,32 @@
         <div class="w-full max-w-md mx-auto px-3.5 pb-2.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <!-- Miniatura/Ícone do Aplicativo Clicável -->
-                    <label title="Toque para trocar a foto do ícone" class="relative w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700/90 overflow-hidden shrink-0 cursor-pointer shadow-md active:scale-95 transition">
+                    <!-- Ícone do Aplicativo Clicável -->
+                    <label title="Toque para trocar a foto do ícone" class="relative w-10 h-10 !min-h-[40px] rounded-2xl bg-slate-900 border border-slate-700/90 overflow-hidden shrink-0 cursor-pointer shadow-md active:scale-95 transition">
                         <div id="app-brand-icon-box" class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900">
-                            <span class="text-sm font-black tracking-tight text-white select-none">FNP</span>
+                            <span class="text-xs font-black tracking-tight text-white select-none">FNP</span>
                         </div>
                         <input type="file" accept="image/*" onchange="window.handleAppIconUpload(event)" class="hidden">
                     </label>
 
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white whitespace-nowrap leading-tight">FitNote Pro</h1>
-                            <span id="cloud-sync-badge" title="Sincronização automática" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0">● Local</span>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-sm font-extrabold tracking-tight text-white whitespace-nowrap">FitNote Pro</h1>
+                            <span id="cloud-sync-badge" title="Status de sincronização" class="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0">● Local</span>
                         </div>
-                        <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Anotações &amp; Ficha</p>
+                        <p id="header-subtitle" class="text-[11px] text-slate-400 truncate">Anotações &amp; Ficha de Treino</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1 shrink-0">
-                    <!-- Controle Compacto de Tamanho da Fonte -->
-                    <div class="inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 p-0.5" title="Ajustar tamanho da fonte">
-                        <button type="button" id="font-btn-md" onclick="window.setAppFontScale('md')" class="!min-h-[28px] px-1.5 rounded-md text-[10px] font-extrabold bg-blue-600 text-white transition">A</button>
-                        <button type="button" id="font-btn-lg" onclick="window.setAppFontScale('lg')" class="!min-h-[28px] px-1.5 rounded-md text-[11px] font-extrabold text-slate-300 hover:text-white transition">A+</button>
-                        <button type="button" id="font-btn-xl" onclick="window.setAppFontScale('xl')" class="!min-h-[28px] px-1.5 rounded-md text-xs font-extrabold text-slate-300 hover:text-white transition">A++</button>
-                    </div>
-                    <button type="button" id="btn-exit-student-mode" onclick="window.setStudentOnlyMode(false)" class="hidden !min-h-[32px] px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Botão Único e Compacto de Tamanho da Fonte -->
+                    <button type="button" id="font-scale-cycle-btn" onclick="window.cycleAppFontScale()" title="Alternar tamanho da fonte" class="!min-h-[34px] h-[34px] px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-extrabold text-slate-200 flex items-center justify-center gap-1 shrink-0 transition">
+                        <span id="font-scale-cycle-label">Aa</span>
+                    </button>
+                    <button type="button" id="btn-exit-student-mode" onclick="window.setStudentOnlyMode(false)" class="hidden !min-h-[34px] h-[34px] px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                         Coach
                     </button>
-                    <button type="button" onclick="window.openWhatsAppModal()" class="!min-h-[34px] px-2 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold transition whitespace-nowrap">
+                    <button type="button" onclick="window.openWhatsAppModal()" title="Enviar no WhatsApp" class="!min-h-[34px] h-[34px] px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
                         💬
                     </button>
                 </div>
@@ -172,24 +170,19 @@
                 </div>
             </div>
 
-            <!-- Banco de Dados: Google Planilhas + Google Drive (Fotos) + Excel -->
-            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-emerald-500/30 space-y-3 shadow-lg">
+            <!-- Banco de Dados: GitHub (Dados + Fotos) + Excel -->
+            <div class="p-3.5 rounded-3xl bg-slate-900/90 border border-indigo-500/30 space-y-3 shadow-lg">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 flex items-center gap-1.5">
-                            <span>📊</span>
-                            <span>Google Planilhas &amp; Google Drive</span>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-indigo-300 flex items-center gap-1.5">
+                            <span>🐙</span>
+                            <span>GitHub — Dados &amp; Fotos</span>
                         </h3>
-                        <p class="text-[11px] text-slate-400">Sincronize dados pela planilha e salve fotos no Drive</p>
+                        <p class="text-[11px] text-slate-400">Armazene alunos, fichas e fotos direto no seu repositório</p>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="window.openSheetsLinkModal()" class="px-3 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-extrabold text-emerald-200 transition">
-                            📊 Planilhas
-                        </button>
-                        <button type="button" onclick="window.openDriveLinkModal()" class="px-3 py-2.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-xs font-extrabold text-blue-200 transition">
-                            ☁️ Drive
-                        </button>
-                    </div>
+                    <button type="button" onclick="window.openGitHubLinkModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-extrabold text-indigo-200 transition shrink-0">
+                        ⚙️ Configurar
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
@@ -204,26 +197,15 @@
                     </label>
                 </div>
 
-                <!-- Controles Rápidos Google Planilhas -->
-                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
-                    <button type="button" onclick="window.pushDataToGoogleSheetsWebhook(true)" class="py-2 px-2.5 rounded-xl bg-emerald-500/10 text-xs font-bold text-emerald-300 hover:text-emerald-200 transition">
-                        ⬆️ Enviar p/ Planilha
+                <!-- Controles Rápidos GitHub -->
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 flex-wrap">
+                    <button type="button" onclick="window.pushDatabaseToGitHub(true)" class="py-2 px-2.5 rounded-xl bg-indigo-500/15 text-xs font-bold text-indigo-300 hover:text-indigo-200 transition">
+                        ⬆️ Enviar p/ GitHub
                     </button>
-                    <button type="button" id="btn-pull-google-sheets" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="hidden py-2 px-2.5 rounded-xl bg-sky-500/10 text-xs font-bold text-sky-300 hover:text-sky-200 transition">
-                        🔄 Puxar Planilha
+                    <button type="button" id="btn-pull-github" onclick="window.pullDatabaseFromGitHub(true)" class="hidden py-2 px-2.5 rounded-xl bg-sky-500/15 text-xs font-bold text-sky-300 hover:text-sky-200 transition">
+                        🔄 Puxar do GitHub
                     </button>
-                    <span id="sheets-webhook-status" class="text-[11px] font-semibold text-slate-500">Planilha não vinculada</span>
-                </div>
-
-                <!-- Controles Rápidos Google Drive (Fotos & Backup JSON) -->
-                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
-                    <button type="button" onclick="window.pushFullDatabaseToDrive(true)" class="py-2 px-2.5 rounded-xl bg-blue-500/10 text-xs font-bold text-blue-300 hover:text-blue-200 transition">
-                        ⬆️ Enviar p/ Drive
-                    </button>
-                    <button type="button" id="btn-pull-google-drive" onclick="window.pullDatabaseFromGoogleDrive(true)" class="hidden py-2 px-2.5 rounded-xl bg-indigo-500/10 text-xs font-bold text-indigo-300 hover:text-indigo-200 transition">
-                        🔄 Puxar Drive
-                    </button>
-                    <span id="drive-webhook-status" class="text-[11px] font-semibold text-slate-500">Drive não vinculado</span>
+                    <span id="github-status-label" class="text-[11px] font-semibold text-slate-500">GitHub não vinculado</span>
                 </div>
             </div>
 
@@ -334,7 +316,7 @@
                 <!-- Check-in Foto/Vídeo -->
                 <div class="pt-3 border-t border-slate-800/80">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-semibold text-slate-300">Check-in (Salva no Google Drive)</span>
+                        <span class="text-xs font-semibold text-slate-300">Check-in (Salva no GitHub)</span>
                         <div class="flex items-center gap-2 flex-wrap">
                             <label class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer flex items-center gap-1 transition">
                                 📁 Galeria
@@ -552,85 +534,60 @@
         </div>
     </div>
 
-    <!-- MODAL: Vincular Google Planilhas (Sincronização Bidirecional de Dados) -->
-    <div id="sheets-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <!-- MODAL: Vincular GitHub (Banco de Dados & Fotos) -->
+    <div id="github-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
         <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white">📊 Sincronização Google Planilhas</h3>
-                <button type="button" onclick="window.closeSheetsLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+                <h3 class="text-base font-extrabold text-white">🐙 Banco de Dados &amp; Fotos no GitHub</h3>
+                <button type="button" onclick="window.closeGitHubLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
             </div>
 
             <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 leading-relaxed">
-                <p class="font-bold text-emerald-300">Como sincronizar seus alunos e fichas no Google Planilhas:</p>
+                <p class="font-bold text-indigo-300">Como ativar (uso pessoal):</p>
                 <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
-                    <li>Abra sua planilha no Google Planilhas (<strong>sheets.new</strong>) e vá em <strong>Extensões &gt; Apps Script</strong>.</li>
-                    <li>Toque em <strong>📜 Copiar Script Planilha</strong> abaixo e cole no editor do Apps Script.</li>
-                    <li>Clique em <strong>Implantar &gt; Nova implantação &gt; App da Web</strong> (<em>Quem pode acessar: Qualquer pessoa</em>).</li>
-                    <li>Cole a URL <strong>/exec</strong> gerada abaixo para salvar e carregar dados automaticamente na planilha!</li>
+                    <li>No GitHub, vá em <strong>Settings &gt; Developer settings &gt; Personal access tokens &gt; Tokens (classic)</strong>.</li>
+                    <li>Clique em <strong>Generate new token</strong>, marque a permissão <strong>repo</strong> e copie o código gerado.</li>
+                    <li>Preencha seu usuário, repositório (ex.: <code>fitnote-pro</code>) e o token abaixo.</li>
                 </ol>
             </div>
 
-            <div class="space-y-1.5">
-                <label for="sheets-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL do Web App (Google Planilhas)</label>
-                <input id="sheets-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none text-xs text-white">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.saveSheetsWebhookUrl()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
-                        💾 Salvar &amp; Sincronizar Planilha
+            <div class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="gh-owner-input" class="text-[11px] font-bold text-slate-400">Usuário do GitHub</label>
+                        <input id="gh-owner-input" type="text" placeholder="seu-usuario" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                    </div>
+                    <div>
+                        <label for="gh-repo-input" class="text-[11px] font-bold text-slate-400">Repositório</label>
+                        <input id="gh-repo-input" type="text" placeholder="fitnote-pro" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="gh-branch-input" class="text-[11px] font-bold text-slate-400">Branch</label>
+                        <input id="gh-branch-input" type="text" value="main" placeholder="main" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                    </div>
+                    <div>
+                        <label for="gh-file-input" class="text-[11px] font-bold text-slate-400">Arquivo JSON</label>
+                        <input id="gh-file-input" type="text" value="fitnote_database.json" placeholder="fitnote_database.json" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label for="gh-token-input" class="text-[11px] font-bold text-slate-400">Token Pessoal (Personal Access Token)</label>
+                    <input id="gh-token-input" type="password" placeholder="ghp_..." class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs text-white">
+                    <p class="text-[10px] text-slate-500 mt-1">O token fica salvo apenas no navegador deste aparelho.</p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="window.saveGitHubConfig()" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">
+                        💾 Salvar &amp; Sincronizar
                     </button>
-                    <button type="button" onclick="window.pullDataFromGoogleSheetsWebhook(true)" class="py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-bold text-sky-200">
+                    <button type="button" onclick="window.pullDatabaseFromGitHub(true)" class="py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-xs font-bold text-sky-200">
                         🔄 Puxar
                     </button>
                 </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
-                <button type="button" onclick="window.copySheetsAppsScriptCode()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">
-                    📜 Copiar Script Planilha
-                </button>
-                <button type="button" onclick="window.copyTableForGoogleSheets()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
-                    📋 Copiar Tabela
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL: Vincular Google Drive como Banco de Dados & Fotos Automático -->
-    <div id="drive-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3.5 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-white">☁️ Google Drive — Fotos &amp; Banco Automático</h3>
-                <button type="button" onclick="window.closeDriveLinkModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
-            </div>
-
-            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 leading-relaxed">
-                <p class="font-bold text-blue-300">Como ativar o salvamento automático de fotos no seu Google Drive:</p>
-                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
-                    <li>Toque em <strong>📜 Copiar Script Drive</strong> abaixo.</li>
-                    <li>Acesse <strong>script.google.com</strong>, crie um <strong>Novo projeto</strong>, cole o código e salve.</li>
-                    <li>Clique em <strong>Implantar &gt; Nova implantação &gt; App da Web</strong> (<em>Quem pode acessar: Qualquer pessoa</em>).</li>
-                    <li>Cole a URL <strong>/exec</strong> gerada abaixo: todas as fotos tiradas e os cadastros serão salvos na pasta <strong>FitNote_Pro_Banco_Dados</strong> do seu Drive!</li>
-                </ol>
-            </div>
-
-            <div class="space-y-1.5">
-                <label for="drive-webhook-url-input" class="text-[11px] font-bold text-slate-400">URL do Web App (Google Drive)</label>
-                <input id="drive-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-xs text-white">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="window.saveDriveWebhookUrl()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white">
-                        💾 Salvar &amp; Sincronizar Drive
-                    </button>
-                    <button type="button" onclick="window.pullDatabaseFromGoogleDrive(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-bold text-emerald-200">
-                        🔄 Carregar
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
-                <button type="button" onclick="window.copyDriveAppsScriptCode()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white">
-                    📜 Copiar Script Drive
-                </button>
-                <button type="button" onclick="window.exportToExcelWorkbook()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300">
-                    📥 Baixar Excel (.xls)
+                <button type="button" onclick="window.clearGitHubConfig()" class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-[11px] font-bold text-rose-300">
+                    Desconectar GitHub
                 </button>
             </div>
         </div>
@@ -644,8 +601,6 @@
             'use strict';
 
             const STORAGE_KEY = 'fitnote_pro_state_v2';
-            const EMBEDDED_SHEETS_WEBHOOK_URL = '';
-            const EMBEDDED_DRIVE_WEBHOOK_URL = '';
 
             const appState = {
                 activeTab: 'students',
@@ -660,8 +615,13 @@
                 workoutTitle: 'Treino A',
                 rawNotes: '',
                 appIconUrl: '',
-                sheetsWebhookUrl: EMBEDDED_SHEETS_WEBHOOK_URL,
-                driveWebhookUrl: EMBEDDED_DRIVE_WEBHOOK_URL,
+                githubConfig: {
+                    owner: '',
+                    repo: '',
+                    branch: 'main',
+                    dbPath: 'fitnote_database.json',
+                    token: ''
+                },
                 workoutMediaUrl: '',
                 workoutMediaType: 'image',
                 exercises: []
@@ -676,175 +636,6 @@
 
             let cloudSaveTimeoutId = null;
             let isApplyingRemoteSnapshot = false;
-
-            function isExampleMarianaStudent(stuOrName) {
-                if (!stuOrName) return false;
-                if (typeof stuOrName === 'string') {
-                    const norm = stuOrName.trim().toLowerCase();
-                    return norm === 'mariana costa' || norm.indexOf('mariana costa') !== -1 || norm === 'aluno exemplo' || norm === 'aluna exemplo';
-                }
-                const idLower = String(stuOrName.id || '').toLowerCase();
-                const nameLower = String(stuOrName.name || '').trim().toLowerCase();
-                return idLower === 'stu_default_1' ||
-                    idLower.indexOf('default') !== -1 ||
-                    nameLower === 'mariana costa' ||
-                    nameLower.indexOf('mariana costa') !== -1 ||
-                    nameLower === 'aluno exemplo' ||
-                    nameLower === 'aluna exemplo';
-            }
-
-            function sanitizeSnapshotWithoutExampleStudent(snap) {
-                if (!snap || typeof snap !== 'object') return snap;
-                const cleanStudents = (Array.isArray(snap.students) ? snap.students : []).filter(function (stu) {
-                    return stu && !isExampleMarianaStudent(stu);
-                });
-                const cleanRecent = (Array.isArray(snap.recentStudents) ? snap.recentStudents : []).filter(function (n) {
-                    return n && !isExampleMarianaStudent(n);
-                });
-                const isMarianaSelected = isExampleMarianaStudent(snap.selectedStudentId) ||
-                    isExampleMarianaStudent(snap.studentName) ||
-                    (typeof snap.rawNotes === 'string' && snap.rawNotes.toLowerCase().indexOf('mariana costa') !== -1);
-
-                const validSelectedId = (!isMarianaSelected && snap.selectedStudentId && cleanStudents.some(function (s) { return s.id === snap.selectedStudentId; }))
-                    ? snap.selectedStudentId
-                    : (cleanStudents[0] ? cleanStudents[0].id : null);
-
-                return Object.assign({}, snap, {
-                    students: cleanStudents,
-                    recentStudents: cleanRecent,
-                    selectedStudentId: validSelectedId,
-                    studentName: isMarianaSelected ? (cleanStudents[0] ? cleanStudents[0].name : '') : (snap.studentName || ''),
-                    rawNotes: isMarianaSelected ? (cleanStudents[0] ? (cleanStudents[0].rawNotes || '') : '') : (snap.rawNotes || ''),
-                    exercises: isMarianaSelected ? (cleanStudents[0] ? (cleanStudents[0].exercises || []) : []) : (Array.isArray(snap.exercises) ? snap.exercises : [])
-                });
-            }
-
-            function readLocalBackup() {
-                let parsedWin = null;
-                let parsedLs = null;
-                try {
-                    if (window.name && window.name.indexOf('FITNOTE_STATE::') === 0) {
-                        const rawWin = window.name.slice('FITNOTE_STATE::'.length);
-                        const candidateWin = JSON.parse(rawWin);
-                        if (candidateWin && typeof candidateWin === 'object') {
-                            parsedWin = candidateWin;
-                        }
-                    }
-                } catch (e) {}
-                try {
-                    const rawLs = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
-                    if (rawLs) {
-                        const candidateLs = JSON.parse(rawLs);
-                        if (candidateLs && typeof candidateLs === 'object') {
-                            parsedLs = candidateLs;
-                        }
-                    }
-                } catch (e) {}
-                try {
-                    if (window.localStorage) {
-                        window.localStorage.removeItem('fitnote_pro_state_v1');
-                    }
-                } catch (e) {}
-
-                const chosen = parsedLs || parsedWin;
-                if (!chosen) return null;
-                return sanitizeSnapshotWithoutExampleStudent(chosen);
-            }
-
-            function writeLocalBackup(snapshot) {
-                try {
-                    const cleanSnapshot = sanitizeSnapshotWithoutExampleStudent(snapshot);
-                    const serialized = JSON.stringify(cleanSnapshot);
-                    try {
-                        window.name = 'FITNOTE_STATE::' + serialized;
-                    } catch (e) {}
-                    try {
-                        if (window.localStorage) {
-                            window.localStorage.setItem(STORAGE_KEY, serialized);
-                        }
-                    } catch (e) {
-                        try {
-                            const lightSnapshot = Object.assign({}, cleanSnapshot, {
-                                workoutMediaUrl: (cleanSnapshot.workoutMediaUrl || '').indexOf('data:') === 0 ? '' : cleanSnapshot.workoutMediaUrl,
-                                students: (cleanSnapshot.students || []).map(function (s) {
-                                    return Object.assign({}, s, {
-                                        workoutMediaUrl: (s.workoutMediaUrl || '').indexOf('data:') === 0 ? '' : s.workoutMediaUrl,
-                                        exercises: (s.exercises || []).map(function (ex) {
-                                            return Object.assign({}, ex, {
-                                                mediaUrl: (ex.mediaUrl || '').indexOf('data:') === 0 ? '' : ex.mediaUrl
-                                            });
-                                        })
-                                    });
-                                }),
-                                exercises: (cleanSnapshot.exercises || []).map(function (ex) {
-                                    return Object.assign({}, ex, {
-                                        mediaUrl: (ex.mediaUrl || '').indexOf('data:') === 0 ? '' : ex.mediaUrl
-                                    });
-                                })
-                            });
-                            if (window.localStorage) {
-                                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lightSnapshot));
-                            }
-                        } catch (e2) {}
-                    }
-                } catch (e) {}
-            }
-
-            function buildSnapshotPayload() {
-                return {
-                    activeTab: appState.activeTab,
-                    fontScale: appState.fontScale || 'md',
-                    studentOnlyMode: Boolean(appState.studentOnlyMode),
-                    selectedStudentId: appState.selectedStudentId || null,
-                    selectedWorkoutId: appState.selectedWorkoutId || null,
-                    students: Array.isArray(appState.students) ? appState.students : [],
-                    studentName: appState.studentName || '',
-                    recentStudents: Array.isArray(appState.recentStudents) ? appState.recentStudents : [],
-                    workoutTitle: appState.workoutTitle || 'Treino A',
-                    rawNotes: appState.rawNotes || '',
-                    appIconUrl: appState.appIconUrl || '',
-                    sheetsWebhookUrl: appState.sheetsWebhookUrl || EMBEDDED_SHEETS_WEBHOOK_URL || '',
-                    driveWebhookUrl: appState.driveWebhookUrl || EMBEDDED_DRIVE_WEBHOOK_URL || '',
-                    workoutMediaUrl: appState.workoutMediaUrl || '',
-                    workoutMediaType: appState.workoutMediaType || 'image',
-                    exercises: Array.isArray(appState.exercises) ? appState.exercises : []
-                };
-            }
-
-            function updateCloudBadge(status, label) {
-                const badge = document.getElementById('cloud-sync-badge');
-                if (!badge) return;
-                badge.textContent = label;
-                if (status === 'synced') {
-                    badge.className = 'px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-bold text-emerald-300 shrink-0';
-                } else if (status === 'saving') {
-                    badge.className = 'px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/40 text-[9px] font-bold text-blue-300 shrink-0';
-                } else {
-                    badge.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0';
-                }
-            }
-
-            async function initCloudDatabase() {
-                updateSheetsWebhookStatusUI();
-                updateDriveWebhookStatusUI();
-
-                if (appState.sheetsWebhookUrl) {
-                    await pullDataFromGoogleSheetsWebhook(false);
-                }
-                if (appState.driveWebhookUrl) {
-                    await pullDatabaseFromGoogleDrive(false);
-                }
-
-                if (appState.sheetsWebhookUrl && appState.driveWebhookUrl) {
-                    updateCloudBadge('synced', '✓ Planilha + Drive');
-                } else if (appState.sheetsWebhookUrl) {
-                    updateCloudBadge('synced', '✓ Planilha');
-                } else if (appState.driveWebhookUrl) {
-                    updateCloudBadge('synced', '✓ Drive');
-                } else {
-                    updateCloudBadge('synced', '✓ Local');
-                }
-            }
 
             function showToast(msg) {
                 const el = document.getElementById('toast-banner');
@@ -867,435 +658,41 @@
             }
 
             function normalizeDisplayMediaUrl(url) {
-                const u = String(url || '').trim();
-                if (!u) return '';
-                const driveUcMatch = u.match(/drive\.google\.com\/(?:uc\?[^#]*id=|file\/d\/)([a-zA-Z0-9_-]+)/);
-                if (driveUcMatch && driveUcMatch[1]) {
-                    return 'https://lh3.googleusercontent.com/d/' + driveUcMatch[1];
-                }
-                return u;
+                const raw = String(url || '').trim();
+                if (!raw) return '';
+                return raw;
             }
 
             window.handleImageLoadFallback = function (imgEl, fallbackDataUrl) {
                 if (!imgEl) return;
-                const currentSrc = String(imgEl.getAttribute('src') || '');
-                const lhMatch = currentSrc.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-                if (lhMatch && lhMatch[1] && !imgEl.dataset.triedThumb) {
-                    imgEl.dataset.triedThumb = '1';
-                    imgEl.src = 'https://drive.google.com/thumbnail?id=' + lhMatch[1] + '&sz=w1000';
-                    return;
-                }
-                if (fallbackDataUrl && currentSrc !== fallbackDataUrl && !imgEl.dataset.triedFallback) {
-                    imgEl.dataset.triedFallback = '1';
+                if (fallbackDataUrl && imgEl.src !== fallbackDataUrl) {
+                    imgEl.onerror = null;
                     imgEl.src = fallbackDataUrl;
                 }
             };
 
-            function parseRestToSeconds(restStr) {
-                const s = String(restStr || '60s').trim().toLowerCase();
-                const minSec = s.match(/(\d+)\s*m(?:in)?\s*(\d+)?/);
-                if (minSec) {
-                    return (parseInt(minSec[1], 10) * 60) + (minSec[2] ? parseInt(minSec[2], 10) : 0);
-                }
-                const num = parseInt(s.replace(/[^\d]/g, ''), 10);
-                return num > 0 ? num : 60;
-            }
-
-            function parseNotesText(rawText) {
-                const lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-                let parsedStudent = '';
-                let parsedTitle = '';
-                const exercises = [];
-
-                lines.forEach(function (line) {
-                    const stuMatch = line.match(/^aluno\s*:\s*(.+)$/i);
-                    if (stuMatch) {
-                        parsedStudent = stuMatch[1].trim();
-                        return;
-                    }
-                    if (!parsedTitle && /^treino\b/i.test(line) && !/\d+\s*[xX×]\s*\d+/.test(line)) {
-                        parsedTitle = line;
-                        return;
-                    }
-
-                    let rest = '60s';
-                    let weight = 0;
-                    let sets = 3;
-                    let reps = '10-12';
-                    let working = line.replace(/^[-•*\d.)]+\s*/, '');
-
-                    const restMatch = working.match(/(?:^|\s)(\d+\s*m(?:in)?\s*\d*s?|\d+\s*s(?:eg)?)(?=\s|$)/i);
-                    if (restMatch) {
-                        rest = restMatch[1].replace(/\s+/g, '');
-                        working = working.replace(restMatch[0], ' ');
-                    }
-
-                    const weightMatch = working.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*kg(?=\s|$)/i);
-                    if (weightMatch) {
-                        weight = parseFloat(weightMatch[1].replace(',', '.')) || 0;
-                        working = working.replace(weightMatch[0], ' ');
-                    }
-
-                    const setsRepsMatch = working.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–a]\s*\d+)?)/);
-                    if (setsRepsMatch) {
-                        sets = Math.max(1, Math.min(20, parseInt(setsRepsMatch[1], 10) || 3));
-                        reps = setsRepsMatch[2].replace(/\s+/g, '');
-                        working = working.replace(setsRepsMatch[0], ' ');
-                    }
-
-                    const cleanName = working.replace(/\s{2,}/g, ' ').replace(/[-–:|]+$/, '').trim();
-                    if (cleanName) {
-                        exercises.push({
-                            id: 'ex_' + Date.now() + '_' + exercises.length + '_' + Math.random().toString(36).slice(2, 6),
-                            name: cleanName,
-                            sets: sets,
-                            reps: reps,
-                            weight: weight,
-                            rest: rest,
-                            notes: '',
-                            completedSets: new Array(sets).fill(false),
-                            mediaUrl: '',
-                            mediaType: 'image'
-                        });
-                    }
-                });
-
-                return {
-                    studentName: parsedStudent,
-                    workoutTitle: parsedTitle,
-                    exercises: exercises
-                };
-            }
-
-            function updateLiveNotesCounter() {
-                const badge = document.getElementById('notes-counter-badge');
-                if (!badge) return;
-                const parsed = parseNotesText(appState.rawNotes);
-                const count = parsed.exercises.length;
-                badge.textContent = count === 1 ? '1 exercício' : count + ' exercícios';
-            }
-
-            function compressImageForOcr(file, callback) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = new Image();
-                    img.onload = function () {
-                        const maxDim = 1400;
-                        let w = img.width || 1024;
-                        let h = img.height || 1024;
-                        if (w > maxDim || h > maxDim) {
-                            if (w >= h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                        const base64Data = dataUrl.split(',')[1] || '';
-                        callback(base64Data, 'image/jpeg');
-                    };
-                    img.onerror = function () {
-                        const raw = String(e.target.result || '');
-                        const parts = raw.split(',');
-                        const mimeMatch = raw.match(/data:([^;]+);base64/);
-                        callback(parts[1] || '', mimeMatch ? mimeMatch[1] : (file.type || 'image/jpeg'));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-
-            async function requestGeminiWithBackoff(url, payload, maxRetries) {
-                const retries = typeof maxRetries === 'number' ? maxRetries : 3;
-                let delayMs = 1000;
-                for (let attempt = 0; attempt <= retries; attempt++) {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (response.ok) {
-                        return await response.json();
-                    }
-                    if ((response.status === 429 || response.status >= 500) && attempt < retries) {
-                        await new Promise(function (resolve) { setTimeout(resolve, delayMs); });
-                        delayMs *= 2;
-                        continue;
-                    }
-                    throw new Error('HTTP ' + response.status);
-                }
-                throw new Error('Falha após tentativas');
-            }
-
-            window.scanPaperNotesFromPhoto = function (event) {
-                const input = event && event.target;
-                const file = input && input.files && input.files[0];
-                if (!file) return;
-
-                const statusBox = document.getElementById('paper-ocr-status');
-                const statusText = document.getElementById('paper-ocr-status-text');
-                if (statusBox) statusBox.classList.remove('hidden');
-                if (statusText) statusText.textContent = 'Processando foto da anotação no papel...';
-
-                compressImageForOcr(file, async function (base64ImageData, mimeType) {
-                    if (!base64ImageData) {
-                        if (statusBox) statusBox.classList.add('hidden');
-                        showToast('⚠️ Não foi possível ler a imagem selecionada');
-                        if (input) input.value = '';
-                        return;
-                    }
-
-                    try {
-                        if (statusText) statusText.textContent = 'Transcrevendo texto manuscrito para o bloco de notas...';
-                        const apiKey = '';
-                        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + apiKey;
-
-                        const systemPrompt = [
-                            'Você é um assistente especialista em transcrever anotações de treino escritas à mão em papel ou caderno para texto estruturado.',
-                            'Retorne APENAS o texto transcrito em português, linha por linha, preservando nomes de exercícios, séries, repetições (ex: 10-12 ou 12), cargas em kg e tempos de intervalo (ex: 60s ou 90s).',
-                            'Não adicione comentários introdutórios, markdown (```) nem explicações extras.'
-                        ].join(' ');
-
-                        const payload = {
-                            systemInstruction: {
-                                parts: [{ text: systemPrompt }]
-                            },
-                            contents: [
-                                {
-                                    role: 'user',
-                                    parts: [
-                                        { text: 'Transcreva exatamente o treino escrito nesta foto de papel para o bloco de notas:' },
-                                        {
-                                            inlineData: {
-                                                mimeType: mimeType || 'image/jpeg',
-                                                data: base64ImageData
-                                            }
-                                        }
-                                    ]
-                                }
-                            ]
-                        };
-
-                        const result = await requestGeminiWithBackoff(apiUrl, payload, 3);
-                        const extractedText = (result &&
-                            result.candidates &&
-                            result.candidates[0] &&
-                            result.candidates[0].content &&
-                            result.candidates[0].content.parts &&
-                            result.candidates[0].content.parts[0] &&
-                            result.candidates[0].content.parts[0].text || '').trim();
-
-                        if (!extractedText) {
-                            throw new Error('Texto vazio');
-                        }
-
-                        const cleanText = extractedText.replace(/^```[a-zA-Z]*\s*/g, '').replace(/\s*```$/g, '').trim();
-                        const currentNotes = String(appState.rawNotes || '').trim();
-                        const mergedText = !currentNotes ? cleanText : (currentNotes + '\n\n' + cleanText);
-
-                        appState.rawNotes = mergedText;
-                        const ta = document.getElementById('raw-notes-input');
-                        if (ta) ta.value = mergedText;
-
-                        const parsed = parseNotesText(cleanText);
-                        if (parsed.studentName && !appState.studentName) {
-                            appState.studentName = parsed.studentName;
-                        }
-                        if (parsed.workoutTitle) {
-                            appState.workoutTitle = parsed.workoutTitle;
-                        }
-
-                        updateLiveNotesCounter();
-                        renderStudentHeader();
-                        persistState();
-                        showToast('📸 Anotação do papel copiada para o bloco de notas!');
-                    } catch (err) {
-                        showToast('⚠️ Não foi possível ler a foto. Tente com mais luz ou foco.');
-                    } finally {
-                        if (statusBox) statusBox.classList.add('hidden');
-                        if (input) input.value = '';
-                    }
-                });
-            };
-
-            window.convertNotesToWorkout = function () {
-                const notesTa = document.getElementById('raw-notes-input');
-                if (notesTa) {
-                    appState.rawNotes = String(notesTa.value || '');
-                }
-                const parsed = parseNotesText(appState.rawNotes);
-                if (parsed.exercises.length === 0) {
-                    showToast('⚠️ Escreva ao menos 1 exercício nas anotações');
-                    return;
-                }
-                if (parsed.studentName) {
-                    appState.studentName = parsed.studentName;
-                    addRecentStudent(parsed.studentName);
-                }
-
-                const newTitle = (parsed.workoutTitle || appState.workoutTitle || 'Treino A').trim();
-                const currentTitle = String(appState.workoutTitle || '').trim();
-                const hasExistingExercises = Array.isArray(appState.exercises) && appState.exercises.length > 0;
-
-                // Se já existe uma ficha com exercícios e o título mudou (ex: Treino A -> Treino B),
-                // cria uma NOVA ficha preservando a anterior!
-                if (appState.selectedStudentId) {
-                    const stu = ensureStudentWorkoutsStructure(
-                        (appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; })
-                    );
-                    if (stu) {
-                        syncActiveStudentRecord();
-                        const matchingSheet = stu.workouts.find(function (w) {
-                            return String(w.title || '').trim().toLowerCase() === newTitle.toLowerCase();
-                        });
-
-                        if (matchingSheet && matchingSheet.id !== appState.selectedWorkoutId) {
-                            // Alterna para a ficha com o mesmo título e atualiza ela, mantendo as demais
-                            appState.selectedWorkoutId = matchingSheet.id;
-                            appState.workoutTitle = newTitle;
-                            appState.exercises = parsed.exercises;
-                            appState.workoutMediaUrl = matchingSheet.mediaUrl || '';
-                            appState.workoutMediaType = matchingSheet.mediaType || 'image';
-                        } else if (hasExistingExercises && newTitle.toLowerCase() !== currentTitle.toLowerCase()) {
-                            // Cria nova ficha sem apagar a anterior
-                            const createdWorkout = {
-                                id: 'wrk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                                title: newTitle,
-                                rawNotes: appState.rawNotes || '',
-                                mediaUrl: '',
-                                mediaType: 'image',
-                                exercises: parsed.exercises
-                            };
-                            stu.workouts.push(createdWorkout);
-                            appState.selectedWorkoutId = createdWorkout.id;
-                            appState.workoutTitle = createdWorkout.title;
-                            appState.workoutMediaUrl = '';
-                            appState.workoutMediaType = 'image';
-                            appState.exercises = createdWorkout.exercises;
-                            showToast('➕ Nova ficha "' + newTitle + '" criada mantendo as anteriores!');
-                            persistState();
-                            renderAll();
-                            window.switchTab('workout');
-                            return;
-                        } else {
-                            appState.workoutTitle = newTitle;
-                            appState.exercises = parsed.exercises;
-                        }
-                    }
-                } else {
-                    appState.workoutTitle = newTitle;
-                    appState.exercises = parsed.exercises;
-                }
-
-                persistState();
-                renderAll();
-                window.switchTab('workout');
-                showToast('⚡ Ficha gerada com ' + parsed.exercises.length + ' exercícios!');
-            };
-
-            function addRecentStudent(name) {
-                const clean = String(name || '').trim();
-                if (!clean || isExampleMarianaStudent(clean)) return;
-                appState.recentStudents = [clean].concat(
-                    appState.recentStudents.filter(function (n) { return n.toLowerCase() !== clean.toLowerCase(); })
-                ).slice(0, 6);
-            }
-
-            window.clearStudentName = function () {
-                appState.studentName = '';
-                const input = document.getElementById('student-name-input');
-                if (input) input.value = '';
-                const btnClear = document.getElementById('btn-clear-student');
-                if (btnClear) btnClear.classList.add('hidden');
-                persistState();
-            };
-
-            window.selectRecentStudent = function (name) {
-                appState.studentName = name;
-                renderStudentHeader();
-                persistState();
-            };
-
-            function renderStudentHeader() {
-                const stuInput = document.getElementById('student-name-input');
-                const titleInput = document.getElementById('workout-title-input');
-                const btnClear = document.getElementById('btn-clear-student');
-                const chipsEl = document.getElementById('recent-students-chips');
-                const workoutsTabsEl = document.getElementById('student-workouts-tabs');
-                const delWorkoutBtn = document.getElementById('btn-delete-current-workout');
-
-                if (stuInput && stuInput.value !== appState.studentName) {
-                    stuInput.value = appState.studentName || '';
-                }
-                if (titleInput && titleInput.value !== appState.workoutTitle) {
-                    titleInput.value = appState.workoutTitle || '';
-                }
-                if (btnClear) {
-                    btnClear.classList.toggle('hidden', !(appState.studentName && appState.studentName.trim()));
-                }
-                if (chipsEl) {
-                    chipsEl.innerHTML = (appState.recentStudents || []).map(function (name) {
-                        const active = name === appState.studentName;
-                        return '<button type="button" onclick="window.selectRecentStudent(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ' +
-                            (active ? 'bg-blue-600/20 border-blue-500/50 text-blue-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200') +
-                            '">' + escapeHtml(name) + '</button>';
-                    }).join('');
-                }
-
-                const activeStu = appState.selectedStudentId
-                    ? ensureStudentWorkoutsStructure((appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; }))
-                    : null;
-
-                if (delWorkoutBtn) {
-                    delWorkoutBtn.classList.toggle('hidden', !(activeStu && activeStu.workouts && activeStu.workouts.length > 1));
-                }
-
-                if (workoutsTabsEl) {
-                    if (activeStu && Array.isArray(activeStu.workouts) && activeStu.workouts.length > 0) {
-                        workoutsTabsEl.innerHTML = activeStu.workouts.map(function (wrk, idx) {
-                            const isSelected = wrk.id === appState.selectedWorkoutId;
-                            const label = (wrk.title || ('Treino ' + String.fromCharCode(65 + idx))).trim();
-                            const count = Array.isArray(wrk.exercises) ? wrk.exercises.length : 0;
-                            return '<button type="button" onclick="window.switchStudentWorkoutSheet(\'' + wrk.id + '\')" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ' +
-                                (isSelected
-                                    ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
-                                    : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700') +
-                                '"><span>' + escapeHtml(label) + '</span><span class="text-[11px] opacity-85">(' + count + ')</span></button>';
-                        }).join('');
-                    } else {
-                        workoutsTabsEl.innerHTML = '<span class="text-[11px] text-slate-500">Salve o aluno para gerenciar múltiplas fichas</span>';
-                    }
-                }
-            }
-
-            window.setAppFontScale = function (scale) {
-                const allowed = ['md', 'lg', 'xl'];
-                const chosen = allowed.indexOf(scale) !== -1 ? scale : 'md';
-                appState.fontScale = chosen;
-                const root = document.documentElement;
-                root.classList.remove('font-scale-lg', 'font-scale-xl');
-                if (chosen === 'lg') root.classList.add('font-scale-lg');
-                if (chosen === 'xl') root.classList.add('font-scale-xl');
-                updateFontScaleUI();
-                persistState();
+            window.cycleAppFontScale = function () {
+                const order = ['md', 'lg', 'xl'];
+                const currentIdx = order.indexOf(appState.fontScale || 'md');
+                const nextScale = order[(currentIdx + 1) % order.length];
+                window.setAppFontScale(nextScale);
+                const labels = { md: 'Normal', lg: 'Grande', xl: 'Extra' };
+                showToast('🔤 Fonte: ' + labels[nextScale]);
             };
 
             function updateFontScaleUI() {
-                ['md', 'lg', 'xl'].forEach(function (key) {
-                    const btn = document.getElementById('font-btn-' + key);
-                    if (!btn) return;
-                    const active = (appState.fontScale || 'md') === key;
-                    btn.className = '!min-h-[30px] px-1.5 rounded-md font-extrabold transition ' +
-                        (key === 'md' ? 'text-[10px] ' : (key === 'lg' ? 'text-[11px] ' : 'text-xs ')) +
-                        (active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:text-white');
-                });
+                const btn = document.getElementById('font-scale-cycle-btn');
+                const label = document.getElementById('font-scale-cycle-label');
+                const scale = appState.fontScale || 'md';
+                if (label) {
+                    label.textContent = scale === 'md' ? 'Aa' : (scale === 'lg' ? 'Aa+' : 'Aa++');
+                }
+                if (btn) {
+                    btn.className = '!min-h-[34px] h-[34px] px-2.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1 shrink-0 transition ' +
+                        (scale === 'md'
+                            ? 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-200'
+                            : 'bg-blue-600/25 border-blue-500/50 text-blue-200');
+                }
             }
 
             function renderProgressBar() {
@@ -1636,11 +1033,11 @@
                     renderModalMediaPreview();
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = type === 'video' ? '🎬 Vídeo anexado' : '📷 Foto anexada';
-                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(url, type, 'Modal_Exercicio');
-                    if (driveUrl && driveUrl !== url) {
-                        modalDraft.mediaUrl = driveUrl;
+                    const ghUrl = await uploadMediaDataUrlToGitHub(url, type, 'Modal_Exercicio');
+                    if (ghUrl && ghUrl !== url) {
+                        modalDraft.mediaUrl = ghUrl;
                         renderModalMediaPreview();
-                        if (st) st.textContent = '☁️ Salvo no Google Drive';
+                        if (st) st.textContent = '🐙 Salvo no GitHub';
                     }
                 });
                 if (input) input.value = '';
@@ -1822,14 +1219,14 @@
                     const text = await res.text();
                     const parsed = JSON.parse(text);
                     if (parsed && parsed.status === 'ok' && parsed.fileUrl) {
-                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
-                        showToast('☁️ Foto salva automaticamente no Google Drive!');
-                        return normalizeDisplayMediaUrl(parsed.fileUrl);
-                    }
-                } catch (err) {
-                    updateCloudBadge('offline', '● Drive Local');
+            // Ícone do App & Upload Automático de Fotos/Vídeos para o GitHub
+            function renderAppBrandIcon() {
+                const box = document.getElementById('app-brand-icon-box');
+                if (!box) return;
+                if (appState.appIconUrl) {
+                    const displayIcon = normalizeDisplayMediaUrl(appState.appIconUrl);
+                    box.innerHTML = '<img src="' + displayIcon + '" onerror="window.handleImageLoadFallback(this, \'\')" alt="Ícone" class="w-full h-full object-cover">';
                 }
-                return dataUrl;
             }
 
             window.handleAppIconUpload = function (event) {
@@ -1852,9 +1249,9 @@
                         appState.appIconUrl = localDataUrl;
                         renderAppBrandIcon();
                         persistState();
-                        const driveUrl = await uploadMediaDataUrlToGoogleDrive(localDataUrl, 'image', 'Icone_App');
-                        if (driveUrl && driveUrl !== localDataUrl) {
-                            appState.appIconUrl = driveUrl;
+                        const ghUrl = await uploadMediaDataUrlToGitHub(localDataUrl, 'image', 'Icone_App');
+                        if (ghUrl && ghUrl !== localDataUrl) {
+                            appState.appIconUrl = ghUrl;
                             renderAppBrandIcon();
                             persistState();
                         } else {
@@ -1961,7 +1358,7 @@
                     appState.workoutMediaType = type;
                     renderWorkoutMediaPreview();
                     persistState();
-                    const finalUrl = await uploadMediaDataUrlToGoogleDrive(url, type, 'Checkin');
+                    const finalUrl = await uploadMediaDataUrlToGitHub(url, type, 'Checkin');
                     if (finalUrl && finalUrl !== url) {
                         appState.workoutMediaUrl = finalUrl;
                         renderWorkoutMediaPreview();
@@ -1985,7 +1382,7 @@
                     renderExercisesList();
                     persistState();
                     const cleanExName = (ex.name || 'Exercicio').replace(/[^a-zA-Z0-9_-]/g, '_');
-                    const finalUrl = await uploadMediaDataUrlToGoogleDrive(url, type, cleanExName);
+                    const finalUrl = await uploadMediaDataUrlToGitHub(url, type, cleanExName);
                     if (finalUrl && finalUrl !== url) {
                         ex.mediaUrl = finalUrl;
                         renderExercisesList();
@@ -2004,9 +1401,9 @@
                     appState.workoutMediaType = mediaType;
                     renderWorkoutMediaPreview();
                     persistState();
-                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_Checkin');
-                    if (driveUrl && driveUrl !== dataUrl) {
-                        appState.workoutMediaUrl = driveUrl;
+                    const ghUrl = await uploadMediaDataUrlToGitHub(dataUrl, mediaType, 'Camera_Checkin');
+                    if (ghUrl && ghUrl !== dataUrl) {
+                        appState.workoutMediaUrl = ghUrl;
                         renderWorkoutMediaPreview();
                         persistState();
                     }
@@ -2019,9 +1416,9 @@
                         renderExercisesList();
                         persistState();
                         const cleanExName = (ex.name || 'Exercicio').replace(/[^a-zA-Z0-9_-]/g, '_');
-                        const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_' + cleanExName);
-                        if (driveUrl && driveUrl !== dataUrl) {
-                            ex.mediaUrl = driveUrl;
+                        const ghUrl = await uploadMediaDataUrlToGitHub(dataUrl, mediaType, 'Camera_' + cleanExName);
+                        if (ghUrl && ghUrl !== dataUrl) {
+                            ex.mediaUrl = ghUrl;
                             renderExercisesList();
                             persistState();
                         }
@@ -2033,11 +1430,11 @@
                     renderModalMediaPreview();
                     const st = document.getElementById('modal-photo-status');
                     if (st) st.textContent = mediaType === 'video' ? '🎬 Vídeo 10s pronto' : '📷 Foto pronta';
-                    const driveUrl = await uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, 'Camera_Exercicio');
-                    if (driveUrl && driveUrl !== dataUrl) {
-                        modalDraft.mediaUrl = driveUrl;
+                    const ghUrl = await uploadMediaDataUrlToGitHub(dataUrl, mediaType, 'Camera_Exercicio');
+                    if (ghUrl && ghUrl !== dataUrl) {
+                        modalDraft.mediaUrl = ghUrl;
                         renderModalMediaPreview();
-                        if (st) st.textContent = '☁️ Salvo no Google Drive';
+                        if (st) st.textContent = '🐙 Salvo no GitHub';
                     }
                 }
             }
@@ -2545,13 +1942,6 @@
                 try { persistState(); } catch (err) {}
             };
 
-            window.selectStudentForWorkout = function (studentId) {
-                loadStudentIntoWorkspace(studentId);
-                persistState();
-                renderAll();
-                window.switchTab('workout');
-            };
-
             // Navegação entre Abas
             window.switchTab = function (tabName) {
                 try {
@@ -2590,379 +1980,22 @@
                         const btn = bottomBtns[key];
                         if (!btn) return;
                         const active = key === appState.activeTab;
-                        btn.className = 'py-2.5 px-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition border ' +
-                            (active
-                                ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
-                                : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white');
-                    });
-
-                    renderStudentsList();
-                    renderStudentHeader();
-                    renderProgressBar();
-                    renderWorkoutMediaPreview();
-                    renderExercisesList();
-                    persistState();
-                } catch (err) {
-                    console.error('Erro ao trocar de aba:', err);
-                }
-            };
-
-            window.pushDataToGoogleSheetsWebhook = function (notifyUser) {
-                if (!appState.sheetsWebhookUrl) {
-                    if (notifyUser) {
-                        window.openSheetsLinkModal();
-                        showToast('⚠️ Cole primeiro a URL do Google Planilhas');
-                    }
-                    return;
-                }
-                const rows = buildSpreadsheetRows();
-                updateCloudBadge('saving', '● Salvando Planilha');
-                fetch(appState.sheetsWebhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        source: 'FitNote Pro',
-                        updatedAt: new Date().toISOString(),
-                        rows: rows
-                    })
-                }).then(function () {
-                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
-                    if (notifyUser) showToast('📊 Dados enviados para o Google Planilhas!');
-                }).catch(function () {
-                    updateCloudBadge('offline', '● Erro Planilha');
-                    if (notifyUser) showToast('⚠️ Não foi possível enviar para o Google Planilhas');
-                });
-            };
-
-            window.pullDataFromGoogleSheetsWebhook = async function (notifyUser) {
-                if (!appState.sheetsWebhookUrl) {
-                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
-                    return;
-                }
+            function persistState() {
+                if (isApplyingRemoteSnapshot) return;
                 try {
-                    updateCloudBadge('saving', '● Lendo Planilha');
-                    if (notifyUser) showToast('🔄 Puxando dados do Google Planilhas...');
-                    const sep = appState.sheetsWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
-                    const res = await fetch(appState.sheetsWebhookUrl + sep + 't=' + Date.now(), {
-                        method: 'GET',
-                        redirect: 'follow'
-                    });
-                    const text = await res.text();
-                    const parsed = JSON.parse(text);
-                    const rows = Array.isArray(parsed && parsed.rows) ? parsed.rows : (Array.isArray(parsed) ? parsed : []);
-
-                    if (rows.length > 0) {
-                        const importedStudentsMap = {};
-                        rows.forEach(function (r) {
-                            const cells = Array.isArray(r) ? r : [
-                                r.ID_Aluno || r.alunoId || '',
-                                r.Aluno || r.alunoNome || '',
-                                r.Objetivo || r.objetivo || 'Hipertrofia',
-                                r.WhatsApp || r.whatsapp || '',
-                                r.Observacoes_Aluno || r.observacoesAluno || '',
-                                r.Titulo_Treino || r.tituloTreino || 'Treino A',
-                                r.Ordem || r.ordemExercicio || 1,
-                                r.Exercicio || r.exercicio || '',
-                                r.Series || r.series || 3,
-                                sanitizeRepsValue(r.Repeticoes != null ? r.Repeticoes : (r.repeticoes != null ? r.repeticoes : '10-12')),
-                                r.Carga_kg != null ? r.Carga_kg : (r.cargaKg || 0),
-                                r.Intervalo || r.intervalo || '60s',
-                                r.Observacoes_Exercicio || r.notasExercicio || '',
-                                r.Progresso || r.seriesConcluidas || '0/0',
-                                r.Anotacoes_Bloco || r.anotacoesBrutas || '',
-                                r.Atualizado_Em || r.atualizadoEm || ''
-                            ];
-                            ingestImportedRow(importedStudentsMap, cells);
-                        });
-
-                        const importedList = Object.values(importedStudentsMap);
-                        if (importedList.length > 0) {
-                            isApplyingRemoteSnapshot = true;
-                            const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
-                                return s && !isExampleMarianaStudent(s);
-                            });
-                            importedList.forEach(function (impStu) {
-                                const idx = mergedStudents.findIndex(function (s) {
-                                    return (s.id && impStu.id && s.id === impStu.id) ||
-                                        (s.name && impStu.name && s.name.toLowerCase() === impStu.name.toLowerCase());
-                                });
-                                if (idx !== -1) {
-                                    mergedStudents[idx] = Object.assign({}, mergedStudents[idx], impStu, {
-                                        id: mergedStudents[idx].id || impStu.id
-                                    });
-                                } else {
-                                    mergedStudents.unshift(impStu);
-                                }
-                            });
-                            appState.students = mergedStudents;
-                            appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
-                            const targetId = (appState.selectedStudentId && mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; }))
-                                ? appState.selectedStudentId
-                                : mergedStudents[0].id;
-                            loadStudentIntoWorkspace(targetId);
-                            renderAll();
-                            isApplyingRemoteSnapshot = false;
-                            writeLocalBackup(buildSnapshotPayload());
-                            updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
-                            if (notifyUser) showToast('✅ ' + importedList.length + ' aluno(s) sincronizados da Planilha!');
-                            return;
-                        }
+                    syncActiveStudentRecord();
+                    const snapshot = buildSnapshotPayload();
+                    writeLocalBackup(snapshot);
+                    if (hasValidGitHubConfig()) {
+                        clearTimeout(cloudSaveTimeoutId);
+                        cloudSaveTimeoutId = setTimeout(function () {
+                            window.pushDatabaseToGitHub(false);
+                        }, 1200);
                     }
-                    updateCloudBadge('synced', appState.driveWebhookUrl ? '✓ Planilha + Drive' : '✓ Planilha');
-                    if (notifyUser) showToast('ℹ️ Nenhum aluno encontrado na planilha ainda');
                 } catch (err) {
-                    updateCloudBadge('offline', '● Erro Planilha');
-                    if (notifyUser) showToast('⚠️ Verifique se implantou como "Qualquer pessoa" no Apps Script');
-                }
-            };
-
-            window.copySheetsAppsScriptCode = function () {
-                const scriptCode = [
-                    'function doGet(e) {',
-                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
-                    '  var values = sheet.getDataRange().getDisplayValues();',
-                    '  if (!values || values.length <= 1) {',
-                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: [] }))',
-                    '      .setMimeType(ContentService.MimeType.JSON);',
-                    '  }',
-                    '  var headers = values[0];',
-                    '  var rows = [];',
-                    '  for (var i = 1; i < values.length; i++) {',
-                    '    var obj = {};',
-                    '    for (var j = 0; j < headers.length; j++) {',
-                    '      var cellVal = String(values[i][j] == null ? "" : values[i][j]).replace(/^\'+/, "");',
-                    '      obj[headers[j]] = cellVal;',
-                    '    }',
-                    '    rows.push(obj);',
-                    '  }',
-                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", rows: rows }))',
-                    '    .setMimeType(ContentService.MimeType.JSON);',
-                    '}',
-                    '',
-                    'function doPost(e) {',
-                    '  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();',
-                    '  var payload = JSON.parse(e.postData.contents);',
-                    '  var rows = payload.rows || [];',
-                    '  sheet.clearContents();',
-                    '  sheet.appendRow([',
-                    '    "ID_Aluno", "Aluno", "Objetivo", "WhatsApp", "Observacoes_Aluno",',
-                    '    "Titulo_Treino", "Ordem", "Exercicio", "Series", "Repeticoes",',
-                    '    "Carga_kg", "Intervalo", "Observacoes_Exercicio", "Progresso",',
-                    '    "Anotacoes_Bloco", "Atualizado_Em"',
-                    '  ]);',
-                    '  rows.forEach(function(r) {',
-                    '    var repsText = String(r.repeticoes == null ? "" : r.repeticoes).replace(/^\'+/, "");',
-                    '    sheet.appendRow([',
-                    '      r.alunoId, r.alunoNome, r.objetivo, r.whatsapp, r.observacoesAluno,',
-                    '      r.tituloTreino, r.ordemExercicio, r.exercicio, r.series, repsText,',
-                    '      r.cargaKg, r.intervalo, r.notasExercicio, r.seriesConcluidas,',
-                    '      r.anotacoesBrutas, r.atualizadoEm',
-                    '    ]);',
-                    '    var lastRow = sheet.getLastRow();',
-                    '    sheet.getRange(lastRow, 10).setNumberFormat("@").setValue(repsText);',
-                    '  });',
-                    '  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))',
-                    '    .setMimeType(ContentService.MimeType.JSON);',
-                    '}'
-                ].join('\n');
-                copyTextFallback(scriptCode);
-                showToast('📜 Script do Google Planilhas copiado!');
-            };
-
-            // Integração com Google Drive (Banco Automático + Armazenamento de Fotos)
-            function updateDriveWebhookStatusUI() {
-                const statusEl = document.getElementById('drive-webhook-status');
-                const inputEl = document.getElementById('drive-webhook-url-input');
-                const pullBtn = document.getElementById('btn-pull-google-drive');
-                if (inputEl && appState.driveWebhookUrl && inputEl.value !== appState.driveWebhookUrl) {
-                    inputEl.value = appState.driveWebhookUrl;
-                }
-                if (pullBtn) {
-                    pullBtn.classList.toggle('hidden', !appState.driveWebhookUrl);
-                }
-                if (statusEl) {
-                    if (appState.driveWebhookUrl) {
-                        statusEl.textContent = '● Google Drive conectado';
-                        statusEl.className = 'text-[10px] font-bold text-blue-400';
-                    } else {
-                        statusEl.textContent = 'Drive não vinculado';
-                        statusEl.className = 'text-[10px] font-semibold text-slate-500';
-                    }
+                    console.error('Erro ao salvar estado:', err);
                 }
             }
-
-            window.openDriveLinkModal = function () {
-                updateDriveWebhookStatusUI();
-                const modal = document.getElementById('drive-link-modal');
-                if (modal) modal.classList.remove('hidden');
-            };
-
-            window.closeDriveLinkModal = function () {
-                const modal = document.getElementById('drive-link-modal');
-                if (modal) modal.classList.add('hidden');
-            };
-
-            window.saveDriveWebhookUrl = function () {
-                const inputEl = document.getElementById('drive-webhook-url-input');
-                appState.driveWebhookUrl = String(inputEl && inputEl.value || '').trim();
-                updateDriveWebhookStatusUI();
-                writeLocalBackup(buildSnapshotPayload());
-                if (appState.driveWebhookUrl) {
-                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
-                    window.pushFullDatabaseToDrive(true);
-                } else {
-                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha' : '✓ Local');
-                    showToast('☁️ Vínculo do Drive removido');
-                }
-            };
-
-            window.pushFullDatabaseToDrive = function (notifyUser) {
-                if (!appState.driveWebhookUrl) {
-                    if (notifyUser) {
-                        window.openDriveLinkModal();
-                        showToast('⚠️ Cole primeiro a URL do seu Google Drive');
-                    }
-                    return;
-                }
-                syncActiveStudentRecord();
-                const snapshot = buildSnapshotPayload();
-                updateCloudBadge('saving', '● Salvando Drive');
-                fetch(appState.driveWebhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'saveDatabase',
-                        updatedAt: new Date().toISOString(),
-                        database: snapshot
-                    })
-                }).then(function () {
-                    updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
-                    if (notifyUser) showToast('☁️ Banco de dados salvo no Google Drive!');
-                }).catch(function () {
-                    updateCloudBadge('offline', '● Erro Drive');
-                    if (notifyUser) showToast('⚠️ Não foi possível conectar ao Google Drive');
-                });
-            };
-
-            window.pullDatabaseFromGoogleDrive = async function (notifyUser) {
-                if (!appState.driveWebhookUrl) {
-                    if (notifyUser) showToast('⚠️ Cole primeiro a URL do Google Apps Script');
-                    return;
-                }
-                try {
-                    updateCloudBadge('saving', '● Lendo Drive');
-                    if (notifyUser) showToast('🔄 Sincronizando com Google Drive...');
-                    const sep = appState.driveWebhookUrl.indexOf('?') !== -1 ? '&' : '?';
-                    const res = await fetch(appState.driveWebhookUrl + sep + 'action=loadDatabase&t=' + Date.now(), {
-                        method: 'GET',
-                        redirect: 'follow'
-                    });
-                    const text = await res.text();
-                    const parsed = JSON.parse(text);
-                    const remoteDb = parsed && parsed.database ? sanitizeSnapshotWithoutExampleStudent(parsed.database) : null;
-
-                    if (remoteDb && Array.isArray(remoteDb.students)) {
-                        isApplyingRemoteSnapshot = true;
-                        const mergedStudents = (Array.isArray(appState.students) ? appState.students : []).filter(function (s) {
-                            return s && !isExampleMarianaStudent(s);
-                        });
-                        remoteDb.students.forEach(function (driveStu) {
-                            if (!driveStu || isExampleMarianaStudent(driveStu)) return;
-                            const idx = mergedStudents.findIndex(function (s) {
-                                return (s.id && driveStu.id && s.id === driveStu.id) ||
-                                    (s.name && driveStu.name && s.name.toLowerCase() === driveStu.name.toLowerCase());
-                            });
-                            if (idx !== -1) {
-                                mergedStudents[idx] = Object.assign({}, mergedStudents[idx], driveStu);
-                            } else {
-                                mergedStudents.unshift(driveStu);
-                            }
-                        });
-
-                        appState.students = mergedStudents;
-                        appState.recentStudents = mergedStudents.map(function (s) { return s.name; }).slice(0, 6);
-                        if (remoteDb.appIconUrl && !appState.appIconUrl) {
-                            appState.appIconUrl = remoteDb.appIconUrl;
-                        }
-                        if (mergedStudents.length > 0) {
-                            const targetId = (appState.selectedStudentId && mergedStudents.some(function (s) { return s.id === appState.selectedStudentId; }))
-                                ? appState.selectedStudentId
-                                : mergedStudents[0].id;
-                            loadStudentIntoWorkspace(targetId);
-                        }
-                        renderAll();
-                        isApplyingRemoteSnapshot = false;
-                        writeLocalBackup(buildSnapshotPayload());
-                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
-                        if (notifyUser) showToast('☁️ ' + mergedStudents.length + ' aluno(s) carregados do Drive!');
-                    } else {
-                        updateCloudBadge('synced', appState.sheetsWebhookUrl ? '✓ Planilha + Drive' : '✓ Drive');
-                        if (notifyUser) showToast('ℹ️ Nenhum dado anterior encontrado no Drive ainda');
-                    }
-                } catch (err) {
-                    updateCloudBadge('offline', '● Erro Drive');
-                    if (notifyUser) showToast('⚠️ Verifique se implantou como "Qualquer pessoa" no Apps Script');
-                }
-            };
-
-            window.copyDriveAppsScriptCode = function () {
-                const scriptCode = [
-                    'var FOLDER_NAME = "FitNote_Pro_Banco_Dados";',
-                    'var DB_FILE_NAME = "fitnote_pro_database.json";',
-                    '',
-                    'function getOrCreateAppFolder_() {',
-                    '  var folders = DriveApp.getFoldersByName(FOLDER_NAME);',
-                    '  if (folders.hasNext()) return folders.next();',
-                    '  return DriveApp.createFolder(FOLDER_NAME);',
-                    '}',
-                    '',
-                    'function doGet(e) {',
-                    '  var folder = getOrCreateAppFolder_();',
-                    '  var files = folder.getFilesByName(DB_FILE_NAME);',
-                    '  var db = null;',
-                    '  if (files.hasNext()) {',
-                    '    var content = files.next().getBlob().getDataAsString("UTF-8");',
-                    '    try { db = JSON.parse(content); } catch (err) { db = null; }',
-                    '  }',
-                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ok", database: db }))',
-                    '    .setMimeType(ContentService.MimeType.JSON);',
-                    '}',
-                    '',
-                    'function doPost(e) {',
-                    '  var folder = getOrCreateAppFolder_();',
-                    '  var payload = JSON.parse(e.postData.contents);',
-                    '  if (payload.action === "uploadMedia" && payload.dataUrl) {',
-                    '    var parts = payload.dataUrl.split(",");',
-                    '    var mimeMatch = parts[0].match(/data:([^;]+);base64/);',
-                    '    var mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";',
-                    '    var bytes = Utilities.base64Decode(parts[1]);',
-                    '    var blob = Utilities.newBlob(bytes, mimeType, payload.fileName || ("FitNote_" + Date.now() + ".jpg"));',
-                    '    var file = folder.createFile(blob);',
-                    '    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
-                    '    var directUrl = "https://lh3.googleusercontent.com/d/" + file.getId();',
-                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok", fileId: file.getId(), fileUrl: directUrl }))',
-                    '      .setMimeType(ContentService.MimeType.JSON);',
-                    '  }',
-                    '  if (payload.action === "saveDatabase" && payload.database) {',
-                    '    var files = folder.getFilesByName(DB_FILE_NAME);',
-                    '    var jsonText = JSON.stringify(payload.database, null, 2);',
-                    '    if (files.hasNext()) {',
-                    '      files.next().setContent(jsonText);',
-                    '    } else {',
-                    '      folder.createFile(DB_FILE_NAME, jsonText, MimeType.PLAIN_TEXT);',
-                    '    }',
-                    '    return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))',
-                    '      .setMimeType(ContentService.MimeType.JSON);',
-                    '  }',
-                    '  return ContentService.createTextOutput(JSON.stringify({ status: "ignored" }))',
-                    '    .setMimeType(ContentService.MimeType.JSON);',
-                    '}'
-                ].join('\n');
-                copyTextFallback(scriptCode);
-                showToast('📜 Script do Google Drive copiado!');
-            };
 
             function hydrateState() {
                 try {
@@ -3004,11 +2037,11 @@
                         });
                     }
                     if (typeof backup.appIconUrl === 'string') appState.appIconUrl = backup.appIconUrl;
-                    if (typeof backup.sheetsWebhookUrl === 'string' && backup.sheetsWebhookUrl.trim()) {
-                        appState.sheetsWebhookUrl = backup.sheetsWebhookUrl.trim();
-                    }
-                    if (typeof backup.driveWebhookUrl === 'string' && backup.driveWebhookUrl.trim()) {
-                        appState.driveWebhookUrl = backup.driveWebhookUrl.trim();
+                    if (backup.githubConfig && typeof backup.githubConfig === 'object') {
+                        appState.githubConfig = Object.assign(
+                            { owner: '', repo: '', branch: 'main', dbPath: 'fitnote_database.json', token: '' },
+                            backup.githubConfig
+                        );
                     }
                     if (Array.isArray(backup.recentStudents)) {
                         appState.recentStudents = backup.recentStudents.filter(function (n) {
@@ -3064,8 +2097,7 @@
             function renderAll() {
                 updateFontScaleUI();
                 renderAppBrandIcon();
-                updateSheetsWebhookStatusUI();
-                updateDriveWebhookStatusUI();
+                updateGitHubStatusUI();
                 renderStudentsList();
                 const notesTa = document.getElementById('raw-notes-input');
                 if (notesTa && notesTa.value !== appState.rawNotes) {
@@ -3113,7 +2145,7 @@
 
             function initApp() {
                 try {
-                    ['sheets-link-modal', 'drive-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
+                    ['github-link-modal', 'whatsapp-modal', 'student-share-modal', 'exercise-modal', 'media-lightbox-modal', 'live-camera-modal'].forEach(function (id) {
                         const modalEl = document.getElementById(id);
                         if (modalEl) modalEl.classList.add('hidden');
                     });
