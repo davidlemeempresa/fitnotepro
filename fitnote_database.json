@@ -1,5 +1,5 @@
 {
-  "activeTab": "notes",
+  "activeTab": "students",
   "fontScale": "md",
   "studentOnlyMode": false,
   "isLockedStudentLink": false,
@@ -12,17 +12,243 @@
       "goal": "Saúde & Mobilidade",
       "phone": "",
       "notes": "Condromalacia e Artrose nos Joelhos",
-      "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
-      "workoutTitle": "Treino A",
-      "exercises": [],
+      "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front Barra\nSupino Máquina pegada Pronada\nLeg Press Horizontal\nBíceps Máquina Ps\n\n\n",
+      "workoutTitle": "Treino B — Anterior",
+      "exercises": [
+        {
+          "id": "ex_1798038035117_0_7wjo",
+          "name": "Mobilidade Rotação Externa Bastão",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_1_wp5l",
+          "name": "Flexão de Tronco e Quadril Canivete",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_2_e4mg",
+          "name": "Flexão de Braço Solo",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_3_pzt5",
+          "name": "Agachamento Front Barra",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_4_bn1f",
+          "name": "Supino Máquina pegada Pronada",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_5_9ujc",
+          "name": "Leg Press Horizontal",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        },
+        {
+          "id": "ex_1798038035117_6_c175",
+          "name": "Bíceps Máquina Ps",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 0,
+          "rest": "60s",
+          "notes": "",
+          "completedSets": [
+            false,
+            false,
+            false
+          ],
+          "mediaUrl": "",
+          "mediaType": "image"
+        }
+      ],
       "workouts": [
         {
           "id": "wrk_1798037851969_0",
-          "title": "Treino A",
-          "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
+          "title": "Treino B — Anterior",
+          "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front Barra\nSupino Máquina pegada Pronada\nLeg Press Horizontal\nBíceps Máquina Ps\n\n\n",
           "mediaUrl": "",
           "mediaType": "image",
-          "exercises": []
+          "exercises": [
+            {
+              "id": "ex_1798038035117_0_7wjo",
+              "name": "Mobilidade Rotação Externa Bastão",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_1_wp5l",
+              "name": "Flexão de Tronco e Quadril Canivete",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_2_e4mg",
+              "name": "Flexão de Braço Solo",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_3_pzt5",
+              "name": "Agachamento Front Barra",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_4_bn1f",
+              "name": "Supino Máquina pegada Pronada",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_5_9ujc",
+              "name": "Leg Press Horizontal",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            },
+            {
+              "id": "ex_1798038035117_6_c175",
+              "name": "Bíceps Máquina Ps",
+              "sets": 3,
+              "reps": "10-12",
+              "weight": 0,
+              "rest": "60s",
+              "notes": "",
+              "completedSets": [
+                false,
+                false,
+                false
+              ],
+              "mediaUrl": "",
+              "mediaType": "image"
+            }
+          ]
         }
       ],
       "activeWorkoutId": "wrk_1798037851969_0",
@@ -36,8 +262,8 @@
     "Fabi e Juliano",
     "Lem4"
   ],
-  "workoutTitle": "Treino A",
-  "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front\nSupino Máquina pegada Pronada\n\n\n",
+  "workoutTitle": "Treino B — Anterior",
+  "rawNotes": "Treino B — Anterior \nMobilidade Rotação Externa Bastão \nFlexão de Tronco e Quadril Canivete\nFlexão de Braço Solo\nAgachamento Front Barra\nSupino Máquina pegada Pronada\nLeg Press Horizontal\nBíceps Máquina Ps\n\n\n",
   "appIconUrl": "",
   "githubConfig": {
     "owner": "davidlemeempresa",
@@ -48,5 +274,118 @@
   },
   "workoutMediaUrl": "",
   "workoutMediaType": "image",
-  "exercises": []
+  "exercises": [
+    {
+      "id": "ex_1798038035117_0_7wjo",
+      "name": "Mobilidade Rotação Externa Bastão",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_1_wp5l",
+      "name": "Flexão de Tronco e Quadril Canivete",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_2_e4mg",
+      "name": "Flexão de Braço Solo",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_3_pzt5",
+      "name": "Agachamento Front Barra",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_4_bn1f",
+      "name": "Supino Máquina pegada Pronada",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_5_9ujc",
+      "name": "Leg Press Horizontal",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    },
+    {
+      "id": "ex_1798038035117_6_c175",
+      "name": "Bíceps Máquina Ps",
+      "sets": 3,
+      "reps": "10-12",
+      "weight": 0,
+      "rest": "60s",
+      "notes": "",
+      "completedSets": [
+        false,
+        false,
+        false
+      ],
+      "mediaUrl": "",
+      "mediaType": "image"
+    }
+  ]
 }
