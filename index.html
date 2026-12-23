@@ -1185,40 +1185,6 @@
                 updateTimerUI();
             };
 
-            // Ícone do App & Upload Automático de Fotos/Vídeos para o Google Drive
-            function renderAppBrandIcon() {
-                const box = document.getElementById('app-brand-icon-box');
-                if (!box) return;
-                if (appState.appIconUrl) {
-                    const displayIcon = normalizeDisplayMediaUrl(appState.appIconUrl);
-                    box.innerHTML = '<img src="' + displayIcon + '" onerror="window.handleImageLoadFallback(this, \'\')" alt="Ícone" class="w-full h-full object-cover">';
-                }
-            }
-
-            async function uploadMediaDataUrlToGoogleDrive(dataUrl, mediaType, prefixLabel) {
-                if (!appState.driveWebhookUrl || !dataUrl || dataUrl.indexOf('data:') !== 0) {
-                    return dataUrl;
-                }
-                try {
-                    updateCloudBadge('saving', '● Enviando Foto');
-                    const studentLabel = (appState.studentName || 'Geral').replace(/[^a-zA-Z0-9_-]/g, '_');
-                    const ext = mediaType === 'video' ? 'webm' : 'jpg';
-                    const fileName = 'FitNote_' + studentLabel + '_' + prefixLabel + '_' + Date.now() + '.' + ext;
-
-                    const res = await fetch(appState.driveWebhookUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'uploadMedia',
-                            fileName: fileName,
-                            studentName: appState.studentName || '',
-                            mediaType: mediaType,
-                            dataUrl: dataUrl
-                        })
-                    });
-                    const text = await res.text();
-                    const parsed = JSON.parse(text);
-                    if (parsed && parsed.status === 'ok' && parsed.fileUrl) {
             // Ícone do App & Upload Automático de Fotos/Vídeos para o GitHub
             function renderAppBrandIcon() {
                 const box = document.getElementById('app-brand-icon-box');
@@ -1980,6 +1946,454 @@
                         const btn = bottomBtns[key];
                         if (!btn) return;
                         const active = key === appState.activeTab;
+                        btn.className = 'py-2.5 px-2 rounded-2xl border text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition ' +
+                            (active
+                                ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
+                                : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white');
+                    });
+
+                    renderStudentsList();
+                    renderStudentHeader();
+                    renderProgressBar();
+                    renderExercisesList();
+                    persistState();
+                } catch (err) {
+                    console.error('Erro ao trocar de aba:', err);
+                }
+            };
+
+            function isExampleMarianaStudent(stuOrName) {
+                if (!stuOrName) return false;
+                if (typeof stuOrName === 'string') {
+                    const norm = stuOrName.trim().toLowerCase();
+                    return norm === 'mariana costa' || norm.indexOf('mariana costa') !== -1 || norm === 'aluno exemplo' || norm === 'aluna exemplo';
+                }
+                const idLower = String(stuOrName.id || '').toLowerCase();
+                const nameLower = String(stuOrName.name || '').trim().toLowerCase();
+                return idLower === 'stu_default_1' ||
+                    idLower.indexOf('default') !== -1 ||
+                    nameLower === 'mariana costa' ||
+                    nameLower.indexOf('mariana costa') !== -1 ||
+                    nameLower === 'aluno exemplo' ||
+                    nameLower === 'aluna exemplo';
+            }
+
+            function readLocalBackup() {
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.removeItem('fitnote_pro_state_v1');
+                        const raw = window.localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && typeof parsed === 'object') return parsed;
+                        }
+                    }
+                } catch (e) {}
+                try {
+                    if (window.name && window.name.indexOf('FITNOTE_STATE::') === 0) {
+                        return JSON.parse(window.name.slice('FITNOTE_STATE::'.length));
+                    }
+                } catch (e) {}
+                return null;
+            }
+
+            function writeLocalBackup(snapshot) {
+                try {
+                    const serialized = JSON.stringify(snapshot);
+                    try {
+                        window.name = 'FITNOTE_STATE::' + serialized;
+                    } catch (e) {}
+                    try {
+                        if (window.localStorage) {
+                            window.localStorage.setItem(STORAGE_KEY, serialized);
+                        }
+                    } catch (e) {}
+                } catch (e) {}
+            }
+
+            function buildSnapshotPayload() {
+                return {
+                    activeTab: appState.activeTab,
+                    fontScale: appState.fontScale || 'md',
+                    studentOnlyMode: Boolean(appState.studentOnlyMode),
+                    isLockedStudentLink: Boolean(appState.isLockedStudentLink),
+                    selectedStudentId: appState.selectedStudentId || null,
+                    selectedWorkoutId: appState.selectedWorkoutId || null,
+                    students: Array.isArray(appState.students) ? appState.students : [],
+                    studentName: appState.studentName || '',
+                    recentStudents: Array.isArray(appState.recentStudents) ? appState.recentStudents : [],
+                    workoutTitle: appState.workoutTitle || 'Treino A',
+                    rawNotes: appState.rawNotes || '',
+                    appIconUrl: appState.appIconUrl || '',
+                    githubConfig: appState.githubConfig || { owner: '', repo: '', branch: 'main', dbPath: 'fitnote_database.json', token: '' },
+                    workoutMediaUrl: appState.workoutMediaUrl || '',
+                    workoutMediaType: appState.workoutMediaType || 'image',
+                    exercises: Array.isArray(appState.exercises) ? appState.exercises : []
+                };
+            }
+
+            function hasValidGitHubConfig() {
+                const cfg = appState.githubConfig || {};
+                return Boolean(cfg.owner && cfg.repo && cfg.token);
+            }
+
+            function updateCloudBadge(status, label) {
+                const badge = document.getElementById('cloud-sync-badge');
+                if (!badge) return;
+                badge.textContent = label;
+                if (status === 'synced') {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-bold text-emerald-300 shrink-0';
+                } else if (status === 'saving') {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/40 text-[9px] font-bold text-blue-300 shrink-0';
+                } else {
+                    badge.className = 'px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-bold text-slate-400 shrink-0';
+                }
+            }
+
+            function updateGitHubStatusUI() {
+                const label = document.getElementById('github-status-label');
+                const pullBtn = document.getElementById('btn-pull-github');
+                const connected = hasValidGitHubConfig();
+                if (pullBtn) pullBtn.classList.toggle('hidden', !connected);
+                if (label) {
+                    label.textContent = connected
+                        ? ('● ' + appState.githubConfig.owner + '/' + appState.githubConfig.repo)
+                        : 'GitHub não vinculado';
+                    label.className = connected
+                        ? 'text-[11px] font-bold text-emerald-400'
+                        : 'text-[11px] font-semibold text-slate-500';
+                }
+            }
+
+            window.setAppFontScale = function (scale) {
+                const valid = ['md', 'lg', 'xl'].indexOf(scale) !== -1 ? scale : 'md';
+                appState.fontScale = valid;
+                document.documentElement.classList.remove('font-scale-lg', 'font-scale-xl');
+                if (valid === 'lg') document.documentElement.classList.add('font-scale-lg');
+                if (valid === 'xl') document.documentElement.classList.add('font-scale-xl');
+                updateFontScaleUI();
+                writeLocalBackup(buildSnapshotPayload());
+            };
+
+            function parseRestToSeconds(restStr) {
+                const s = String(restStr || '60s').trim().toLowerCase();
+                const minSec = s.match(/(\d+)\s*m(?:in)?\s*(\d+)?/);
+                if (minSec) return (parseInt(minSec[1], 10) * 60) + (minSec[2] ? parseInt(minSec[2], 10) : 0);
+                const num = parseInt(s.replace(/[^\d]/g, ''), 10);
+                return num > 0 ? num : 60;
+            }
+
+            function parseNotesText(rawText) {
+                const lines = String(rawText || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+                let parsedStudent = '';
+                let parsedTitle = '';
+                const exercises = [];
+
+                lines.forEach(function (line) {
+                    const stuMatch = line.match(/^aluno\s*:\s*(.+)$/i);
+                    if (stuMatch) {
+                        parsedStudent = stuMatch[1].trim();
+                        return;
+                    }
+                    if (!parsedTitle && /^treino\b/i.test(line) && !/\d+\s*[xX×]\s*\d+/.test(line)) {
+                        parsedTitle = line;
+                        return;
+                    }
+                    let rest = '60s';
+                    let weight = 0;
+                    let sets = 3;
+                    let reps = '10-12';
+                    let working = line.replace(/^[-•*\d.)]+\s*/, '');
+
+                    const restMatch = working.match(/(?:^|\s)(\d+\s*m(?:in)?\s*\d*s?|\d+\s*s(?:eg)?)(?=\s|$)/i);
+                    if (restMatch) {
+                        rest = restMatch[1].replace(/\s+/g, '');
+                        working = working.replace(restMatch[0], ' ');
+                    }
+                    const weightMatch = working.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*kg(?=\s|$)/i);
+                    if (weightMatch) {
+                        weight = parseFloat(weightMatch[1].replace(',', '.')) || 0;
+                        working = working.replace(weightMatch[0], ' ');
+                    }
+                    const setsRepsMatch = working.match(/(\d+)\s*[xX×]\s*(\d+(?:\s*[-–a]\s*\d+)?)/);
+                    if (setsRepsMatch) {
+                        sets = Math.max(1, Math.min(20, parseInt(setsRepsMatch[1], 10) || 3));
+                        reps = setsRepsMatch[2].replace(/\s+/g, '');
+                        working = working.replace(setsRepsMatch[0], ' ');
+                    }
+                    const cleanName = working.replace(/\s{2,}/g, ' ').replace(/[-–:|]+$/, '').trim();
+                    if (cleanName) {
+                        exercises.push({
+                            id: 'ex_' + Date.now() + '_' + exercises.length + '_' + Math.random().toString(36).slice(2, 6),
+                            name: cleanName,
+                            sets: sets,
+                            reps: reps,
+                            weight: weight,
+                            rest: rest,
+                            notes: '',
+                            completedSets: new Array(sets).fill(false),
+                            mediaUrl: '',
+                            mediaType: 'image'
+                        });
+                    }
+                });
+                return { studentName: parsedStudent, workoutTitle: parsedTitle, exercises: exercises };
+            }
+
+            function updateLiveNotesCounter() {
+                const badge = document.getElementById('notes-counter-badge');
+                if (!badge) return;
+                const parsed = parseNotesText(appState.rawNotes);
+                const count = parsed.exercises.length;
+                badge.textContent = count === 1 ? '1 exercício' : count + ' exercícios';
+            }
+
+            function addRecentStudent(name) {
+                const clean = String(name || '').trim();
+                if (!clean || isExampleMarianaStudent(clean)) return;
+                appState.recentStudents = [clean].concat(
+                    (appState.recentStudents || []).filter(function (n) { return n.toLowerCase() !== clean.toLowerCase(); })
+                ).slice(0, 6);
+            }
+
+            window.clearStudentName = function () {
+                appState.studentName = '';
+                const input = document.getElementById('student-name-input');
+                if (input) input.value = '';
+                const btnClear = document.getElementById('btn-clear-student');
+                if (btnClear) btnClear.classList.add('hidden');
+                persistState();
+            };
+
+            window.selectRecentStudent = function (name) {
+                appState.studentName = name;
+                renderStudentHeader();
+                persistState();
+            };
+
+            function renderStudentHeader() {
+                const stuInput = document.getElementById('student-name-input');
+                const titleInput = document.getElementById('workout-title-input');
+                const btnClear = document.getElementById('btn-clear-student');
+                const chipsEl = document.getElementById('recent-students-chips');
+                const tabsEl = document.getElementById('student-workouts-tabs');
+                const delWorkoutBtn = document.getElementById('btn-delete-current-workout');
+
+                if (stuInput && stuInput.value !== appState.studentName) {
+                    stuInput.value = appState.studentName || '';
+                }
+                if (titleInput && titleInput.value !== appState.workoutTitle) {
+                    titleInput.value = appState.workoutTitle || '';
+                }
+                if (btnClear) {
+                    btnClear.classList.toggle('hidden', !(appState.studentName && appState.studentName.trim()));
+                }
+                if (chipsEl) {
+                    chipsEl.innerHTML = (appState.recentStudents || []).map(function (name) {
+                        const active = name === appState.studentName;
+                        return '<button type="button" onclick="window.selectRecentStudent(\'' + escapeHtml(name).replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ' +
+                            (active ? 'bg-blue-600/20 border-blue-500/50 text-blue-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200') +
+                            '">' + escapeHtml(name) + '</button>';
+                    }).join('');
+                }
+                const stu = appState.selectedStudentId
+                    ? (appState.students || []).find(function (s) { return s.id === appState.selectedStudentId; })
+                    : null;
+                if (tabsEl && stu) {
+                    ensureStudentWorkoutsStructure(stu);
+                    tabsEl.innerHTML = stu.workouts.map(function (w) {
+                        const active = w.id === appState.selectedWorkoutId;
+                        return '<button type="button" onclick="window.switchStudentWorkoutSheet(\'' + w.id + '\')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ' +
+                            (active ? 'bg-blue-600 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600') +
+                            '">' + escapeHtml(w.title || 'Ficha') + '</button>';
+                    }).join('');
+                    if (delWorkoutBtn) delWorkoutBtn.classList.toggle('hidden', stu.workouts.length <= 1);
+                } else if (tabsEl) {
+                    tabsEl.innerHTML = '';
+                    if (delWorkoutBtn) delWorkoutBtn.classList.add('hidden');
+                }
+            }
+
+            window.convertNotesToWorkout = function () {
+                const ta = document.getElementById('raw-notes-input');
+                const currentText = ta ? ta.value : appState.rawNotes;
+                appState.rawNotes = currentText;
+                const parsed = parseNotesText(currentText);
+                if (parsed.exercises.length === 0) {
+                    showToast('⚠️ Escreva ao menos 1 exercício nas anotações');
+                    return;
+                }
+                if (parsed.studentName) {
+                    appState.studentName = parsed.studentName;
+                    addRecentStudent(parsed.studentName);
+                }
+                if (parsed.workoutTitle) {
+                    appState.workoutTitle = parsed.workoutTitle;
+                }
+                appState.exercises = parsed.exercises;
+                persistState();
+                renderAll();
+                window.switchTab('workout');
+                showToast('⚡ Ficha gerada com ' + parsed.exercises.length + ' exercícios!');
+            };
+
+            async function uploadMediaDataUrlToGitHub(dataUrl, mediaType, prefixLabel) {
+                if (!hasValidGitHubConfig() || !dataUrl || dataUrl.indexOf('data:') !== 0) {
+                    return dataUrl;
+                }
+                try {
+                    const cfg = appState.githubConfig;
+                    const parts = dataUrl.split(',');
+                    const base64Content = parts[1] || '';
+                    if (!base64Content) return dataUrl;
+                    const ext = mediaType === 'video' ? 'webm' : 'jpg';
+                    const filePath = 'media/' + (prefixLabel || 'foto') + '_' + Date.now() + '.' + ext;
+                    const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + filePath;
+                    const res = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': 'Bearer ' + cfg.token,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            message: 'FitNote media: ' + filePath,
+                            content: base64Content,
+                            branch: cfg.branch || 'main'
+                        })
+                    });
+                    if (!res.ok) return dataUrl;
+                    return 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + (cfg.branch || 'main') + '/' + filePath;
+                } catch (e) {
+                    return dataUrl;
+                }
+            }
+
+            window.openGitHubLinkModal = function () {
+                const cfg = appState.githubConfig || {};
+                const ownerEl = document.getElementById('gh-owner-input');
+                const repoEl = document.getElementById('gh-repo-input');
+                const branchEl = document.getElementById('gh-branch-input');
+                const fileEl = document.getElementById('gh-file-input');
+                const tokenEl = document.getElementById('gh-token-input');
+                if (ownerEl) ownerEl.value = cfg.owner || '';
+                if (repoEl) repoEl.value = cfg.repo || '';
+                if (branchEl) branchEl.value = cfg.branch || 'main';
+                if (fileEl) fileEl.value = cfg.dbPath || 'fitnote_database.json';
+                if (tokenEl) tokenEl.value = cfg.token || '';
+                const modal = document.getElementById('github-link-modal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeGitHubLinkModal = function () {
+                const modal = document.getElementById('github-link-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.saveGitHubConfig = function () {
+                appState.githubConfig = {
+                    owner: String((document.getElementById('gh-owner-input') || {}).value || '').trim(),
+                    repo: String((document.getElementById('gh-repo-input') || {}).value || '').trim(),
+                    branch: String((document.getElementById('gh-branch-input') || {}).value || 'main').trim() || 'main',
+                    dbPath: String((document.getElementById('gh-file-input') || {}).value || 'fitnote_database.json').trim() || 'fitnote_database.json',
+                    token: String((document.getElementById('gh-token-input') || {}).value || '').trim()
+                };
+                updateGitHubStatusUI();
+                writeLocalBackup(buildSnapshotPayload());
+                window.closeGitHubLinkModal();
+                if (hasValidGitHubConfig()) {
+                    window.pushDatabaseToGitHub(true);
+                }
+            };
+
+            window.clearGitHubConfig = function () {
+                appState.githubConfig = { owner: '', repo: '', branch: 'main', dbPath: 'fitnote_database.json', token: '' };
+                updateGitHubStatusUI();
+                updateCloudBadge('synced', '✓ Local');
+                writeLocalBackup(buildSnapshotPayload());
+                window.closeGitHubLinkModal();
+                showToast('🐙 GitHub desconectado');
+            };
+
+            window.pushDatabaseToGitHub = async function (notifyUser) {
+                if (!hasValidGitHubConfig()) {
+                    if (notifyUser) window.openGitHubLinkModal();
+                    return;
+                }
+                try {
+                    updateCloudBadge('saving', '● Salvando GitHub');
+                    const cfg = appState.githubConfig;
+                    const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + cfg.dbPath;
+                    let sha = null;
+                    const getRes = await fetch(apiUrl + '?ref=' + encodeURIComponent(cfg.branch || 'main'), {
+                        headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (getRes.ok) {
+                        const existing = await getRes.json();
+                        sha = existing.sha || null;
+                    }
+                    const payload = Object.assign({}, buildSnapshotPayload(), {
+                        githubConfig: { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch, dbPath: cfg.dbPath, token: '' }
+                    });
+                    const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+                    const putBody = { message: 'FitNote Pro sync', content: content, branch: cfg.branch || 'main' };
+                    if (sha) putBody.sha = sha;
+                    const putRes = await fetch(apiUrl, {
+                        method: 'PUT',
+                        headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+                        body: JSON.stringify(putBody)
+                    });
+                    if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+                    updateCloudBadge('synced', '✓ GitHub');
+                    if (notifyUser) showToast('🐙 Dados salvos no GitHub!');
+                } catch (e) {
+                    updateCloudBadge('offline', '● Erro GitHub');
+                    if (notifyUser) showToast('⚠️ Erro ao salvar no GitHub. Verifique token e repositório.');
+                }
+            };
+
+            window.pullDatabaseFromGitHub = async function (notifyUser) {
+                if (!hasValidGitHubConfig()) {
+                    if (notifyUser) window.openGitHubLinkModal();
+                    return;
+                }
+                try {
+                    updateCloudBadge('saving', '● Lendo GitHub');
+                    const cfg = appState.githubConfig;
+                    const apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + cfg.dbPath + '?ref=' + encodeURIComponent(cfg.branch || 'main') + '&t=' + Date.now();
+                    const res = await fetch(apiUrl, {
+                        headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' }
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const fileData = await res.json();
+                    const decoded = decodeURIComponent(escape(atob(String(fileData.content || '').replace(/\s+/g, ''))));
+                    const remote = JSON.parse(decoded);
+                    if (remote && Array.isArray(remote.students)) {
+                        isApplyingRemoteSnapshot = true;
+                        appState.students = remote.students.filter(function (s) { return s && !isExampleMarianaStudent(s); });
+                        appState.recentStudents = appState.students.map(function (s) { return s.name; }).slice(0, 6);
+                        if (appState.students.length > 0) loadStudentIntoWorkspace(appState.students[0].id);
+                        renderAll();
+                        isApplyingRemoteSnapshot = false;
+                        writeLocalBackup(buildSnapshotPayload());
+                        updateCloudBadge('synced', '✓ GitHub');
+                        if (notifyUser) showToast('🐙 ' + appState.students.length + ' aluno(s) carregados do GitHub!');
+                    }
+                } catch (e) {
+                    updateCloudBadge('synced', '✓ Local');
+                    if (notifyUser) showToast('ℹ️ Nenhum arquivo de backup encontrado no GitHub ainda');
+                }
+            };
+
+            function initCloudDatabase() {
+                updateGitHubStatusUI();
+                if (hasValidGitHubConfig()) {
+                    updateCloudBadge('synced', '✓ GitHub');
+                } else {
+                    updateCloudBadge('synced', '✓ Local');
+                }
+            }
+
             function persistState() {
                 if (isApplyingRemoteSnapshot) return;
                 try {
